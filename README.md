@@ -36,7 +36,7 @@ Open http://localhost:5183.
 
 **Exercises** has fifteen programs to write from an empty page. Each is run with three sets of numbers. Below them, **Solutions** shows one right program for each, line by line, and runs it in the Simulator without replacing the student's own program. Exercises and solutions are listed in `src/content/tasks.ts`.
 
-**Reference** lists the seven commands, each with an example, and how to write a program. **CPU parts** says what each part does and what its signals do.
+**Reference** explains the seven commands, each with a short program of its own, how to do common jobs with them, how to write a program, and which commands other CPUs have. **CPU parts** says what each part does and what its signals do.
 
 See [Desktop design and comparison](DESIGN.md) for screenshots and measurements.
 

@@ -3,6 +3,8 @@ import { transferLabel } from '../content/guide'
 import { describe, expect, it } from 'vitest'
 import { CHECK_LIMIT, checkProgram } from '../components/learn/checkProgram'
 import { COMMANDS } from '../content/commands'
+import { dryRun } from '../components/learn/dryRun'
+import { COMMAND_GROUPS, OTHER_COMMANDS, RECIPES } from '../content/reference'
 import { LAB_INSTRUCTIONS, COURSE_INSTRUCTIONS, D0_EQUATION, PROGRAMS, TABLE_SIGNALS, assemble, courseCompatConfig, signalText, stateBits, stateTable } from '../content/course'
 import { clockCycle } from '../cpu/CPU'
 import { createState } from '../cpu/registers'
@@ -130,5 +132,30 @@ describe('the lecture', () => {
   it('stores a difference and jumps over a load', () => {
     const source = 'LDI 9\nSUB 15\nSTA 14\nJMP 5\nLDI 0\nLDA 14\nOUT\n15: 2'
     expect(checkProgram(source, lab, 7)).toMatchObject({ ended: true, outputs: [7] })
+  })
+})
+
+describe('the Reference page', () => {
+  const guides = COMMAND_GROUPS.flatMap((g) => g.commands)
+  it('explains every command once, with a program that uses it and a ready-made one to run', () => {
+    expect(guides.map((c) => c.mnemonic).sort()).toEqual(LAB_INSTRUCTIONS.map((d) => d.mnemonic).sort())
+    for (const c of guides) {
+      expect(c.code.some((l) => l.startsWith(c.mnemonic)), c.mnemonic).toBe(true)
+      expect(example(c.lesson), c.mnemonic).toMatch(new RegExp(`^${c.mnemonic}\\b`, 'm'))
+    }
+  })
+  it('gives recipes that do what they say', () => {
+    const run = (goal: string, before: string[], after: string[], data: string) =>
+      dryRun([...before, ...RECIPES.find((r) => r.goal === goal)!.code, ...after, data].join('\n'), lab)!.outputs
+    expect(run('Set A to 0', ['LDI 9'], ['OUT'], '')).toEqual([0])
+    expect(run('Copy a number', [], ['LDI 0', 'LDA 15', 'OUT', 'LDA 14', 'OUT'], '14: 77')).toEqual([77, 77])
+    expect(run('Double A', ['LDI 9'], ['OUT'], '')).toEqual([18])
+    expect(run('Multiply by 3', [], ['OUT'], '14: 20')).toEqual([60])
+    expect(run('Add 1 to a number in memory', [], ['LDI 0', 'LDA 14', 'OUT'], '14: 41')).toEqual([42])
+    expect(RECIPES).toHaveLength(5)
+  })
+  it('lists as other commands only ones that do not exist here', () => {
+    const own = new Set(LAB_INSTRUCTIONS.map((d) => d.mnemonic))
+    for (const name of OTHER_COMMANDS.flatMap((c) => c.names.split(', '))) expect(own.has(name), name).toBe(false)
   })
 })

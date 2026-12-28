@@ -400,13 +400,24 @@ test.describe('example programs', () => {
 })
 
 test.describe('reference page', () => {
-  test('lists seven commands, each with a worked example', async ({ page }) => {
+  test('explains every command with a program of its own', async ({ page }) => {
     await page.goto('/?animate=0')
     await t(page, 'nav-instructions').click()
-    await expect(t(page, 'instruction-list').locator('tbody tr')).toHaveText([/^LDA address.*A = 5\d{4}$/, /^ADD address.*A = 20 \+ 5 = 25/, /^OUT.*shows 20/, /^SUB.*A = 20 − 5 = 15/, /^STA.*address 14 = 20/, /^LDI number.*A = 7/, /^JMP.*next: address 0/])
-    for (const name of ['LDA','ADD','OUT','SUB','STA','LDI','JMP']) await expect(t(page,'instruction-' + name)).toBeVisible()
-    await expect(page.locator('body')).not.toContainText(/After the fetch|Beyond this course|Cycles/i)
+    const results: Record<string, RegExp> = {
+      LDA: /A = 42.*A = 6/, LDI: /A = 14.*A = 99/, STA: /A = 9.*address 15 = 9.*A = 0.*A = 9/, OUT: /shows 3.*shows 8/,
+      ADD: /A = 50 \+ 25 = 75.*A = 75 \+ 25 = 100/, SUB: /A = 90 − 35 = 55/, JMP: /shows 10.*next: address 1.*A = 10 \+ 10 = 20.*shows 20/,
+    }
+    await expect(t(page, 'instruction-list').locator('article')).toHaveCount(7)
+    for (const [name, result] of Object.entries(results)) await expect(t(page, 'instruction-' + name)).toContainText(result)
+    await expect(t(page, 'instruction-ADD')).toContainText('IR → MAR, then RAM → B, then ALU → A')
+    await expect(t(page, 'recipes').locator('dt')).toHaveCount(5)
+    await expect(t(page, 'other-commands')).toContainText('HLT')
     await expect(page.locator('body')).not.toContainText(/flag|carry\b(?! out)/i)
+    await t(page, 'jump-others').click()
+    await expect(t(page, 'other-commands')).toBeInViewport()
+    await t(page, 'try-JMP').click()
+    await expect(t(page, 'program-select')).toHaveValue('loop')
+    await t(page, 'nav-instructions').click()
     await t(page, 'link-diagram').click()
     await expect(t(page, 'learn-page')).toBeVisible()
   })

@@ -158,11 +158,23 @@
 .commands tbody tr {border-bottom:1px solid var(--color-rule-soft)}
 .commands tbody th {font-weight:400;white-space:nowrap;color:var(--color-ink-2)}
 .commands tbody th b {font:700 20px var(--font-mono);color:var(--color-ink)}
-.commands code {display:inline-block;width:96px;font-weight:600}
-.commands td span {white-space:nowrap}
 .rules {font-size:18px}
 .rules div {display:grid;grid-template-columns:120px 1fr;gap:16px;padding:12px 8px;border-bottom:1px solid var(--color-rule-soft)}
-.rules dt {font:600 18px var(--font-mono)}
+.rules dt {font-weight:600}
+.recipes div {grid-template-columns:270px 1fr}
+.recipes dd {display:grid;grid-template-columns:120px 1fr;gap:16px}
+.recipes code {white-space:pre;font-weight:600}
+.jump {display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:17px}
+.jump .link {font-size:inherit}
+.sheet h2,.cmd {scroll-margin-top:16px}
+.cmd {display:grid;grid-template-columns:170px 1fr 310px;gap:6px 32px;padding:18px 8px;border-bottom:1px solid var(--color-rule-soft);font-size:18px;line-height:1.45}
+.cmd h3 {font-size:18px;color:var(--color-ink-2)}
+.cmd h3 b {font:700 22px var(--font-mono);color:var(--color-ink)}
+.cmd h3 span {display:block;margin-top:2px;font-size:16px}
+.cmd-moves {margin-top:8px;font-size:16px;color:var(--color-ink-2)}
+.cmd-data {margin-bottom:4px;font-size:16px;color:var(--color-ink-2)}
+.cmd .effects {font-size:17px}
+.cmd .link {margin-top:8px;font-size:16px;text-align:left}
 
 @media (max-height:810px) {
  .lab-header {min-height:42px}
@@ -207,8 +219,11 @@
  .commands thead {display:none}
  .commands tbody tr {display:block;padding:12px 0}
  .commands tbody th,.commands td {display:block;padding:2px 8px}
- .commands td:last-child::before {content:'Opcode ';font-family:var(--font-sans);color:var(--color-ink-2)}
+ .commands td:last-child {color:var(--color-ink-2)}
+ .cmd {grid-template-columns:1fr;gap:10px}
  .rules div {grid-template-columns:84px 1fr;gap:10px}
+ .recipes div {grid-template-columns:1fr;gap:4px}
+ .recipes dd {grid-template-columns:90px 1fr}
 }
 @media(max-width:620px) {
  .problems th:nth-child(3),.problems td:nth-child(3),.problems th:nth-child(4),.problems td:nth-child(4) {display:none}
