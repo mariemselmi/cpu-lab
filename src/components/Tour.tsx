@@ -70,17 +70,12 @@ function place(box: Box, cardH: number): { top: number; left: number } {
 export function Tour() {
   const step = useLab((s) => s.tourStep)
   const setStep = useLab((s) => s.setTourStep)
-  const layout = useLab((s) => s.layout)
-  const setLayout = useLab((s) => s.setLayout)
   const cycle = useLab((s) => s.cpu.cycle)
   const [box, setBox] = useState<Box | null>(null)
   const [cardH, setCardH] = useState(180)
   const cardRef = useRef<HTMLDivElement>(null)
   const startCycle = useRef(cycle)
   const current = step === null ? null : STEPS[step]
-
-  // The tour describes the guided view.
-  useEffect(() => { if (step !== null && layout !== 'guided') setLayout('guided') }, [step, layout, setLayout])
 
   useEffect(() => { startCycle.current = cycle }, [step])
   useEffect(() => {

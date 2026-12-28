@@ -25,26 +25,23 @@ const { MI, RI, RO, IO, II, AI, AO, EO, SU, BI, OI, CE, CO, J } = SIG
 
 const bits4 = (n: number) => n.toString(2).padStart(4, '0')
 
-/** One clock cycle: what it does, and why it is needed. null for a control word no command uses. */
+/** One clock cycle: what it is for, then what moves, in one short sentence. null for a control word no command uses. */
 export function guideStep(s: CPUState, word: number, config: MachineConfig): { title: string; why: string } | null {
-  const command = disassemble(s.ir, config)
   const address = s.ir & 15
   const read = s.ram[s.mar]
   switch (word) {
-    case CO | MI: return { title: 'Find the next command.', why: `PC holds its address, ${s.pc}. Memory opens the address that is in MAR, so copy it there.` }
-    case RO | II: return { title: 'Read the command.', why: `Address ${s.mar} holds ${disassemble(read, config)}. Copy it to IR, so the control unit knows what to do.` }
-    case CE: return { title: 'Point to the command after this one.', why: `PC goes from ${s.pc} to ${(s.pc + 1) & 15}. Without this, the CPU would repeat the same command.` }
-    case IO | MI: return s.ir >> 4 === 4
-      ? { title: 'Choose where to save.', why: `The ${address} in ${command} is an address. IR sends only those 4 bits, ${bits4(address)}, to MAR.` }
-      : { title: 'Find the number.', why: `The ${address} in ${command} is an address, not the number itself. IR sends only those 4 bits, ${bits4(address)}, to MAR.` }
-    case RO | AI: return { title: 'Load the number in A.', why: `Address ${s.mar} holds ${read}. Calculations start from A.` }
-    case RO | BI: return { title: 'Bring the number to B.', why: `Address ${s.mar} holds ${read}. It goes to B, not A, so A keeps ${s.a} and the ALU sees both.` }
-    case EO | AI: return { title: 'Keep the sum in A.', why: `The ALU gives ${sumText(s.a, s.b)}. In A, the next command can use it.` }
-    case EO | SU | AI: return { title: 'Keep the difference in A.', why: `The ALU gives ${sumText(s.a, s.b, true)}. In A, the next command can use it.` }
-    case AO | OI: return { title: 'Show A.', why: `Copy ${s.a} to the output register, which drives the display. A keeps its value.` }
-    case AO | RI: return { title: 'Save A in memory.', why: `Write ${s.a} at address ${s.mar}, to use it later. A keeps its value.` }
-    case IO | AI: return { title: 'Load the number in A.', why: `${command} carries the number ${address} itself, so memory is not read again.` }
-    case IO | J: return { title: 'Jump.', why: `Put ${address} in PC. The next command comes from address ${address}, not ${s.pc}.` }
+    case CO | MI: return { title: 'Find the next command.', why: `It is at address ${s.pc}, so PC sends ${s.pc} to MAR.` }
+    case RO | II: return { title: 'Read the command.', why: `Memory sends ${disassemble(read, config)} to IR.` }
+    case CE: return { title: 'Get ready for the next command.', why: `PC goes from ${s.pc} to ${(s.pc + 1) & 15}.` }
+    case IO | MI: return { title: s.ir >> 4 === 4 ? 'Choose where to save.' : 'Find the number.', why: `${s.ir >> 4 === 4 ? 'It goes to' : 'It is at'} address ${address}, so IR sends ${address} (${bits4(address)}) to MAR.` }
+    case RO | AI: return { title: 'Load the number in A.', why: `Memory sends ${read} to A.` }
+    case RO | BI: return { title: 'Load the number in B.', why: `Memory sends ${read} to B.` }
+    case EO | AI: return { title: 'Keep the sum in A.', why: `${sumText(s.a, s.b)}.` }
+    case EO | SU | AI: return { title: 'Keep the difference in A.', why: `${sumText(s.a, s.b, true)}.` }
+    case AO | OI: return { title: 'Show A.', why: `A sends ${s.a} to OUT.` }
+    case AO | RI: return { title: 'Save A in memory.', why: `A sends ${s.a} to address ${s.mar}.` }
+    case IO | AI: return { title: 'Load the number in A.', why: `IR sends ${address} to A.` }
+    case IO | J: return { title: 'Jump.', why: `The next command is at address ${address}, so IR sends ${address} to PC.` }
     default: return null
   }
 }

@@ -12,8 +12,8 @@ import { toBinSpaced } from '../../cpu/registers'
 import type { ComponentId, Evaluation } from '../../cpu/types'
 import { useLab, type MachineView } from '../../stores/labStore'
 import { stateBits, type TableSignal } from '../../content/course'
-import { SevenSegmentDigit, displayText } from '../workspace/parts'
-import { along, ease, useTransferProgress, type Pt } from '../workspace/TransferLayer'
+import { SevenSegmentDigit, displayText } from './SevenSegment'
+import { along, ease, useTransferProgress, type Pt } from './transfer'
 
 const W = 1120
 const H = 520
@@ -134,7 +134,6 @@ export function FlowView({ view }: { view: MachineView }) {
   const { state } = view
   const config = useLab((s) => s.config)
   const cellKinds = useLab((s) => s.cellKinds)
-  const displayMode = useLab((s) => s.displayMode)
   const selected = useLab((s) => s.selected)
   const select = useLab((s) => s.select)
   const lastEntry = useLab((s) => s.history[s.history.length - 1])
@@ -172,7 +171,7 @@ export function FlowView({ view }: { view: MachineView }) {
     const label = landed && (r === 'store' || r === 'both') ? (stores.has(id) ? 'stored' : 'counted')
       : r === 'both' ? 'sends, stores' : r === 'send' ? 'sends' : r === 'store' ? (stores.has(id) ? 'stores' : 'counts') : null
     const [abbr, title] = NAMES[id]
-    const name = id === 'CONTROL' && !view.manual ? `3 FF, state ${stateBits(state.microstep)}` : title
+    const name = id === 'CONTROL' ? `3 FF, state ${stateBits(state.microstep)}` : title
     const stored = landed && (r === 'store' || r === 'both')
     return (
       <g key={id} className="flow-part" role="button" tabIndex={0} aria-label={`${NAMES[id][1] || abbr}: explain this part`}
@@ -327,8 +326,8 @@ export function FlowView({ view }: { view: MachineView }) {
       {card('OUT', value('OUT', state.out, 8))}
       <g>
         <rect x={DISPLAY.x} y={DISPLAY.y} width={DISPLAY.w} height={DISPLAY.h} fill="#1d1211" />
-        {displayText(state.out, displayMode).split('').map((ch, i) => <SevenSegmentDigit key={i} x={DISPLAY.x + 14 + i * 52} y={DISPLAY.y + 14} w={40} h={84} t={8} char={ch} />)}
-        <text x={DISPLAY.x} y={DISPLAY.y} style={{ fontSize: 0.1 }} data-testid="display-text">{displayText(state.out, displayMode).trim()}</text>
+        {displayText(state.out).split('').map((ch, i) => <SevenSegmentDigit key={i} x={DISPLAY.x + 14 + i * 52} y={DISPLAY.y + 14} w={40} h={84} t={8} char={ch} />)}
+        <text x={DISPLAY.x} y={DISPLAY.y} style={{ fontSize: 0.1 }} data-testid="display-text">{displayText(state.out).trim()}</text>
         <T x={DISPLAY.x + DISPLAY.w / 2} y={DISPLAY.y + DISPLAY.h + 20} size={13} anchor="middle" fill={INK2}>Display</T>
       </g>
 

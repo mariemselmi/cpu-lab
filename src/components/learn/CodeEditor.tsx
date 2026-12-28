@@ -43,7 +43,7 @@ export function CodeEditor(props: Props) {
     errorLines.has(n) ? 'bg-fault-bg' : n === activeLine ? 'bg-go' : n === dataLine ? 'bg-[#fbe0d5]' : ''
 
   return (
-    <div className="flex w-full overflow-hidden border-[1.5px] border-ink bg-white">
+    <div className="flex w-full overflow-hidden border-[1.5px] border-ink bg-white" style={{ minHeight: Math.min(source.trimEnd().split('\n').length, 14) * LINE + 2 * PAD + 3 }}>
       <div className="w-9 flex-none overflow-hidden border-r border-rule" aria-hidden="true">
         <div ref={gutter} style={{ paddingTop: PAD }}>
           {lines.map((_, i) => {

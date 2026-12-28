@@ -1,10 +1,10 @@
 import { LESSONS, sourceOf } from './lessons'
 import { assemble as engineAssemble, type AsmError, type AsmResult } from '../cpu/assembler'
 import { SIGNAL_INFO } from '../cpu/controlUnit'
-import { FETCH_ONLY, cloneConfig, createCompatConfig, createExtendedConfig } from '../cpu/microcode'
+import { FETCH_ONLY, cloneConfig, createCompatConfig } from '../cpu/microcode'
 import { EXTENDED_INSTRUCTIONS, ORIGINAL_INSTRUCTIONS } from '../cpu/instructionSet'
 import type { ExampleProgram } from '../cpu/programs'
-import { SIG, type CPUState, type InstructionDef, type MachineConfig, type SignalName } from '../cpu/types'
+import { SIG, type CPUState, type InstructionDef, type MachineConfig } from '../cpu/types'
 
 const isHalt = (d: MachineConfig['instructions'][number]) => d.mnemonic === 'HLT' && d.original
 
@@ -65,16 +65,12 @@ export function courseCompatConfig(instructions = COURSE_INSTRUCTIONS): MachineC
   for (const d of instructions) c.microcode[`op:${d.opcode}`] = rows(EXECUTE[d.mnemonic])
   return c
 }
-export const courseExtendedConfig = () => withoutHalt(createExtendedConfig())
 
 /** The control signals of the lecture, in the order of its state table. BO is on the slides but no command uses it. */
 export const TABLE_SIGNALS = ['MI', 'RI', 'RO', 'IO', 'II', 'AI', 'AO', 'EO', 'BO', 'BI', 'OI', 'CE', 'CO'] as const
 export const LAB_SIGNALS = [...TABLE_SIGNALS, 'SU', 'J'] as const
 export type TableSignal = (typeof LAB_SIGNALS)[number]
 const COURSE_SIGNALS = LAB_SIGNALS.filter((s): s is Exclude<TableSignal, 'BO'> => s !== 'BO')
-
-/** Control signals that can be switched: the lecture's, without BO, which the machine does not have. */
-export const courseSignals = (_config?: MachineConfig): SignalName[] => [...COURSE_SIGNALS]
 
 /** A state as the lecture writes it: Q2 Q1 Q0. */
 export const stateBits = (step: number) => step.toString(2).padStart(3, '0')

@@ -8,11 +8,13 @@ import { useLab } from '../../stores/labStore'
 import { CodeEditor } from './CodeEditor'
 import { getDraft, saveDraft } from './drafts'
 import { Exercise, LineByLine, OwnIdea } from './OwnProgram'
-import { openById, originalOf } from './programs'
+import { openById, originalOf, solutionTask } from './programs'
+import { SolutionNote } from './Solution'
 import { useProgram } from './useProgram'
 
 function ProgramPicker() {
   const programId = useLab(s => s.programId)
+  const solved = solutionTask(programId)
   return (
         <select className="field program-select" aria-label="Program" data-testid="program-select"
           value={programId} onChange={e => openById(e.target.value)}>
@@ -21,7 +23,7 @@ function ProgramPicker() {
             {TASKS.map((t, i) => <option key={t.id} value={t.id}>{i + 1}. {t.name}{finishedTasks().includes(t.id) ? ' ✓' : ''}</option>)}
             <option value="mine">My own idea{getDraft('mine') ? ' (saved)' : ''}</option>
           </optgroup>
-          {programId === 'other' && <option disabled value={programId}>Loaded program</option>}
+          {solved && <option disabled value={programId}>Solution: {solved.name}</option>}
         </select>
   )
 }
@@ -42,6 +44,7 @@ export function ProgramPane() {
   const original = originalOf(programId)
   const lesson = LESSONS.find((l) => l.id === programId)
   const task = TASKS.find((t) => t.id === programId)
+  const solved = solutionTask(programId)
 
   // Reopen the user's own version of the program that is on screen.
   useEffect(() => {
@@ -62,7 +65,7 @@ export function ProgramPane() {
     lab.setSource(text)
     // The circuit follows the code: a program without mistakes is loaded as it is typed.
     lab.assembleAndLoad()
-    if (original !== null) saveDraft(programId, text === original ? null : text)
+    if (original !== null && !solved) saveDraft(programId, text === original ? null : text)
   }
 
   return (
@@ -75,15 +78,15 @@ export function ProgramPane() {
         }}>Write my own</button>
       </div>
       <section aria-label="Program inputs">
-        {lesson ? <Goal key={lesson.id} lesson={lesson} source={source} /> : task ? <Exercise key={task.id} task={task} /> : <OwnIdea />}
+        {lesson ? <Goal key={lesson.id} lesson={lesson} source={source} /> : task ? <Exercise key={task.id} task={task} /> : solved ? <SolutionNote task={solved} /> : <OwnIdea />}
         {lesson && <Result lesson={lesson} source={source} />}
       </section>
 
       <section className="flex flex-col" aria-labelledby="edit-title">
         <div className="mb-2 flex items-center gap-3">
-          <h2 id="edit-title">{lesson ? 'Code' : 'Your code'}</h2>
+          <h2 id="edit-title">{lesson || solved ? 'Code' : 'Your code'}</h2>
           {original !== null && source !== original && (
-            <button className="link ml-auto" onClick={() => { saveDraft(programId, null); openById(programId) }} data-testid="btn-restore">{lesson ? 'Restore original' : 'Clear'}</button>
+            <button className="link ml-auto" onClick={() => { saveDraft(programId, null); openById(programId) }} data-testid="btn-restore">{lesson || solved ? 'Restore original' : 'Clear'}</button>
           )}
         </div>
         <div className="flex min-h-[160px] flex-1" data-testid="code-editor">
@@ -99,7 +102,7 @@ export function ProgramPane() {
 
         <p className="mt-1 text-[13px] text-ink-2">The numbers on the left are memory addresses.</p>
       </section>
-      {(!lesson || !valuesOf(lesson, source)) && <LineByLine />}
+      {(!lesson || !valuesOf(lesson, source)) && <LineByLine title={solved ? 'What the program does' : 'What your program does'} />}
       <p className="-mb-1 text-[13px] text-ink-2">Point at a command to see what it is for.</p>
       <table className="opcode-key" data-testid="opcode-key">
         <thead><tr><th>Code</th><th>Opcode</th><th>Operation</th></tr></thead>

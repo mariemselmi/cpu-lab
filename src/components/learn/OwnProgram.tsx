@@ -4,6 +4,7 @@ import { navigate } from '../../hooks/useHashRoute'
 import { useLab } from '../../stores/labStore'
 import { dryRun, testTask } from './dryRun'
 import { openById } from './programs'
+import { Solution } from './Solution'
 
 const PLAN: [string, string][] = [
   ['Put your numbers at the end of memory.', '14: 30\n15: 14'],
@@ -60,6 +61,7 @@ export function Exercise({ task }: { task: Task }) {
       <div data-testid="think">
         {task.think.map(([question, hint]) => <details key={question}><summary>{question}</summary><code>{hint}</code></details>)}
       </div>
+      <details className="answer" data-testid="answer"><summary>Show the solution</summary><Solution task={task} /></details>
       {!passed && <button className="btn btn-primary btn-lg mt-3 w-full justify-center" onClick={test} data-testid="btn-test">Test my program</button>}
       {result && 'problem' in result && <p className="verdict" role="status" data-testid="verdict">{result.problem}</p>}
       {result && 'tests' in result && (
@@ -83,14 +85,14 @@ export function Exercise({ task }: { task: Task }) {
 
 const SHOWN = 12
 /** What every command of the program does, worked out while it is typed. */
-export function LineByLine() {
+export function LineByLine({ title }: { title: string }) {
   const source = useLab((s) => s.source)
   const config = useLab((s) => s.config)
   const run = useMemo(() => dryRun(source, config), [source, config])
   if (!run || run.rows.length === 0) return null
   return (
-    <section aria-label="What your program does" data-testid="line-by-line">
-      <h2>What your program does</h2>
+    <section aria-label={title} data-testid="line-by-line">
+      <h2>{title}</h2>
       <ol className="effects">
         {run.rows.slice(0, SHOWN).map((r, i) => <li key={i}><code>{r.code}</code><span>{r.effect}</span></li>)}
         {run.rows.length > SHOWN && <li><span>{run.ended ? 'and so on' : 'It never ends: a jump repeats it.'}</span></li>}

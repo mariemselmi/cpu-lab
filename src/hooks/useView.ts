@@ -14,7 +14,7 @@ export const PreviewContext = createContext<MachineView | null>(null)
 export function useView(): MachineView {
   const view = useLab(useShallow(selectView))
   const config = useLab((s) => s.config)
-  const over = useLab((s) => s.layout === 'guided' && s.controlMode === 'auto' && s.inspectIndex === null &&
+  const over = useLab((s) => s.inspectIndex === null &&
     (programEnded(s.cpu, s.cellKinds) || !s.cellKinds.includes('instruction') || s.source !== s.loadedSource))
   const shown = useMemo(() => over
     ? { ...view, ev: { ...evaluate(view.state, { config, control: { source: 'manual', word: 0 } }), decoded: view.ev.decoded } }

@@ -21,7 +21,7 @@ export function CycleTrack({ onChoose }: { onChoose: (cycle: number) => void }) 
   const inspectIndex = useLab((s) => s.inspectIndex)
   const current = useProgram()
   const { state } = view
-  const over = useLab((s) => view.live && s.controlMode === 'auto' && programEnded(s.cpu, s.cellKinds))
+  const over = useLab((s) => view.live && programEnded(s.cpu, s.cellKinds))
   if (current.dirty || !current.asm.ok || !current.asm.listing.some((l) => l.kind === 'instruction')) {
     return <section className="state-strip pending-code" data-testid="no-cycles">{current.asm.ok ? 'Write a command, such as LDA 14. Its clock cycles appear here.' : `Correct line ${current.asm.errors[0].line} to see the clock cycles.`}</section>
   }
@@ -50,7 +50,7 @@ export function CycleTrack({ onChoose }: { onChoose: (cycle: number) => void }) 
         {Array.from({ length }, (_, step) => {
           const isNow = step === t
           const i = base - (t - step)
-          const past = step < t && i >= 0 && i < history.length && history[i].before.microstep === step && !history[i].manual ? history[i]
+          const past = step < t && i >= 0 && i < history.length && history[i].before.microstep === step ? history[i]
             : isNow && high ? history[history.length - 1] : null
           // A finished cycle shows the control word it really used: the registers may have changed since.
           const word = past ? past.evaluation.word : program[step]

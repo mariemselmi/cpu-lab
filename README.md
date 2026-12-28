@@ -2,8 +2,7 @@
 
 An interactive, microinstruction-level simulator of Ben Eater's 8-bit breadboard computer.
 Every register, the shared bus, the clock and the microprogrammed control unit are simulated;
-the interface shows them as a breadboard bench and as an architecture schematic, and lets you
-drive the machine automatically (from the microcode ROM) or by hand (one control signal at a time).
+the interface shows one clock cycle at a time, with the value that moves and the reason.
 
 The simulation engine in `src/cpu` is plain TypeScript with no dependency on React or the DOM.
 
@@ -29,13 +28,13 @@ Open http://localhost:5183.
 
 ## Using the laboratory
 
-**Simulator** opens with the lecture example ready. **Next cycle** (C) advances one microstep. Orange marks the driver and green marks the receiver. Drag the line above the circuit to resize it. The strip above the circuit shows the instruction, state, signals and transfer. Select a completed state or a History row to review it. **Breadboard** shares the same machine.
+**Simulator** opens with the lecture example ready. **Next cycle** (C) advances one microstep. Orange marks the driver and green marks the receiver. Drag the line above the circuit to resize it. The strip above the circuit shows the instruction, state, signals and transfer. Select a completed state or a History row to review it.
 
-**Program panel**: a ready-made example, a challenge, or your own idea. The circuit follows the code as it is typed. *What your program does* lists the effect of every command, and warns about empty addresses or a missing OUT. A challenge is tested with several sets of numbers (`src/content/tasks.ts`). Above the circuit, one line says what the cycle does and why (`src/content/guide.ts`). The browser keeps drafts. **Play** (Space) runs at the selected speed, I completes an instruction, B steps back and R restarts. Pause a loop such as Count forever to stop it.
+**Program panel**: a ready-made example, a challenge, or your own idea. The circuit follows the code as it is typed. *What your program does* lists the effect of every command, and warns about empty addresses or a missing OUT. A challenge is tested with several sets of numbers (`src/content/tasks.ts`). Above the circuit, one line says what the cycle is for and what moves (`src/content/guide.ts`). The browser keeps drafts. **Play** (Space) runs at the selected speed, I completes an instruction, B steps back and R restarts. Pause a loop such as Count forever to stop it.
 
-**Exercises** has twelve programs to write from an empty page. Each is run with three sets of numbers. They are listed in `src/content/tasks.ts`.
+**Exercises** has fifteen programs to write from an empty page. Each is run with three sets of numbers. Below them, **Solutions** shows one right program for each, line by line, and runs it in the Simulator without replacing the student's own program. Exercises and solutions are listed in `src/content/tasks.ts`.
 
-**Reference** lists seven commands, syntax and signals. **More → Advanced bench** adds manual control and single edges. Expand Program and memory, Machine state or Execution trace as needed. Check Timeline to see the microsteps side by side.
+**Reference** lists the seven commands, each with an example, and how to write a program. **CPU parts** says what each part does and what its signals do.
 
 See [Desktop design and comparison](DESIGN.md) for screenshots and measurements.
 
@@ -151,7 +150,7 @@ compatibility configuration against that construction cell by cell.
 
 **Compatibility** is the original machine and is immutable: eleven instructions, original ROM, add/subtract ALU.
 
-**Extended** is a separate configuration (saved in `localStorage`) built from four independent layers:
+**Extended** is a separate engine configuration, with no page of its own, built from four independent layers:
 
 1. **ALU functions** – `MUL AND OR XOR NOT INC DEC SHL SHR` (MUL is the low eight bits of the product; it is not in the original hardware), plus user-defined operations written as formulas over `A` and `B` (`+ - & | ^ ~ << >>`, parentheses, constants). Formulas are parsed and interpreted by `src/cpu/aluExpression.ts`; nothing is passed to `eval`.
 2. **Selector signals** – `X2 X1 X0 SU` form a 4-bit function selector; a table maps selector codes to functions. Codes 0000/0001 stay add/subtract.
@@ -188,11 +187,7 @@ src/
     programs.ts     example programs
   stores/labStore.ts   application state (Zustand); calls the engine
   components/
-    learn/          the Diagram and Breadboard pages: program pane, cycle track, data-path diagram, run controls
-    workspace/      breadboard view, schematic view, pan/zoom, SVG parts
-    control/        toolbar, control-signal strip and diagnostics, trace
-    inspectors/     microstep explanation, state table, inspector
-    memory/ editor/
+    learn/          program pane, cycle track, data-path diagram, run controls, exercises and solutions
   pages/          one file per page
   content/        the course: commands, programs, explanations, component reference
   tests/          engine unit tests
@@ -205,16 +200,15 @@ e2e/              Playwright tests
 - **Derived, not stored.** The control word, bus value and `halted` are computed from state on demand rather than stored, so they cannot go stale.
 - **Faults do not stop the clock.** On a bus fault the edge still happens; only captures from the bus are inhibited. Free-running execution pauses so the fault can be read.
 - **History as snapshots.** Each rising edge records the pre-edge state and its evaluation (max 4000). Trace inspection renders a snapshot through the same views as the live machine.
-- **Custom SVG instead of React Flow.** The breadboard is a fixed physical layout, not a node graph the user rearranges; hand-drawn SVG gives exact control over chips, LEDs and jumpers with one fewer dependency. Pan/zoom is ~80 lines in `Workspace.tsx`.
+- **Custom SVG instead of React Flow.** The circuit is a fixed layout, not a node graph the user rearranges; hand-drawn SVG gives exact control with one fewer dependency.
 - **Animation is presentation only.** A clock step with animation on shows the pending transfer (taken from the evaluation: source, value, destinations), then applies the same rising edge as without animation. Tests run with `?animate=0`; one test covers the animated path.
-- **Mode switching.** To manual: state kept, step counter held, switches take over. To automatic: state kept, step counter reset to T0 so execution resumes with a fetch at PC.
 - **Fonts** (Atkinson Hyperlegible Next / Mono, made so that 0 and O, 1 and l cannot be confused) are bundled via `@fontsource`; the app makes no network requests.
 
 ## Tests
 
 - `src/tests/cpu.test.ts`, `src/tests/extended.test.ts` – 94 engine tests: PC increment/wrap/jump, MAR nibble capture, RAM read/write gating, IR, A, B, ALU add/subtract/overflow, flags, output latch, bus contention, undriven bus, conditional jumps for all flag combinations, HLT, microcode sequences, the demonstration program (42, and other operands), manual/automatic equivalence over every example program, extended ALU, custom formulas (including rejection of non-grammar input), assembler, program files, explanations.
 - `src/tests/checkProgram.test.ts` – the answer check, the course's commands and programs, and the refused commands. `guidance.test.ts` – the explanations and the exercises.
-- `e2e/lab.spec.ts` – browser tests: the guided programs and their number boxes, the Reference page, the exercises, slow playing and pausing, writing and testing programs, and the Simulator, Breadboard and Advanced bench pages.
+- `e2e/lab.spec.ts` – browser tests: the guided programs and their number boxes, the Reference page, the exercises, slow playing and pausing, writing and testing programs, and the solutions.
 
 The rules for the look of the app are in `DESIGN-CHECKLIST.md`.
 

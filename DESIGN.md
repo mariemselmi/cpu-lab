@@ -1,5 +1,7 @@
 # CPU Lab desktop design
 
+> An earlier design pass, kept for its measurements. The breadboard, state diagram, state table and advanced bench it mentions were removed on 28 December 2026.
+
 **Decision** — Open on the circuit with a single clock control. Keep the editor one click away.
 
 ## Starting from the lecture

@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
 
-export type Route = 'laboratory' | 'breadboard' | 'bench' | 'architecture' | 'instructions' | 'exercises'
+export type Route = 'laboratory' | 'architecture' | 'instructions' | 'exercises'
 
 export const ROUTES: { id: Route; label: string }[] = [
   { id: 'laboratory', label: 'Simulator' },
-  { id: 'breadboard', label: 'Breadboard' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'instructions', label: 'Reference' },
-  { id: 'architecture', label: 'Parts of the CPU' },
-  { id: 'bench', label: 'Advanced bench' },
+  { id: 'architecture', label: 'CPU parts' },
 ]
 
 function parse(hash: string): { route: Route; anchor: string | null } {
@@ -17,7 +15,7 @@ function parse(hash: string): { route: Route; anchor: string | null } {
   return { route, anchor: anchor ?? null }
 }
 
-/** Minimal hash router: "#/breadboard", "#/exercises/load-a". */
+/** Minimal hash router: "#/exercises", "#/architecture/PC". */
 export function useHashRoute(): { route: Route; anchor: string | null } {
   const [state, setState] = useState(() => parse(window.location.hash))
   useEffect(() => {

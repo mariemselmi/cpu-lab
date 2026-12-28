@@ -29,7 +29,6 @@ Datasheets explain hardware with black rules, tables and timing diagrams.
 - The clock cycles are a timing diagram. The value is on the bus while the clock is low, and is stored at the rising edge.
 - The bus is eight wires. A wire carrying 1 is thick and orange.
 - A register is a row of flip-flops. A filled one holds 1. Point at a part to see what each bit is worth.
-- The breadboard keeps its realistic look, because it shows a physical object.
 
 ## Sources
 

@@ -11,7 +11,7 @@ export function EdgeGuide() {
   const last = high && view.live ? history[history.length - 1] : undefined
   const state = last?.before ?? view.state
   const ev = last?.evaluation ?? view.ev
-  const stopped = !view.manual && programEnded(view.state, cellKinds)
+  const stopped = programEnded(view.state, cellKinds)
   const row = stateTable(config).find(r => r.step === state.microstep &&
     (r.command === null || parseInt(r.opcode, 2) === state.ir >> 4))
   const driver = ev.bus.drivers[0]?.source
@@ -20,7 +20,7 @@ export function EdgeGuide() {
   const value = load?.value
   const label = (n: number) => stateLetter(n) + ' ' + stateBits(n)
   const previous = history[history.length - 1]
-  const advanced = !view.manual && !high && view.live && !view.transfer && previous && !previous.manual
+  const advanced = !high && view.live && !view.transfer && previous
   const transition = advanced ? label(previous.before.microstep) + ' → ' + label(state.microstep)
     : row ? label(row.step) + ' → ' + label(row.next) : 'Next state'
   const transfer = ev.bus.status === 'contention' ? 'Bus conflict'
@@ -41,7 +41,7 @@ export function EdgeGuide() {
       <small>↑ {high ? 'Captured on rise' : 'Rising edge'}</small><b>{capture}</b>
     </div>
     <div className="fall-phase" data-on={!!advanced}>
-      <small>↓ {advanced ? 'Last falling edge' : 'Falling edge'}</small><b>{view.manual ? 'Manual control' : transition}</b>
+      <small>↓ {advanced ? 'Last falling edge' : 'Falling edge'}</small><b>{transition}</b>
     </div>
   </div>
 }

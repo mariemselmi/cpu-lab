@@ -3,17 +3,12 @@ import { dryRun, testTask } from '../components/learn/dryRun'
 import { LAB_INSTRUCTIONS, assemble, courseCompatConfig } from '../content/course'
 import { guideStep } from '../content/guide'
 import { LESSONS, sourceOf } from '../content/lessons'
-import { TASKS, taskStart } from '../content/tasks'
+import { TASKS, solutionSource, taskStart } from '../content/tasks'
 import { clockCycle } from '../cpu/CPU'
 import { createState } from '../cpu/registers'
 
 const config = courseCompatConfig(LAB_INSTRUCTIONS)
-const ANSWERS: Record<string, string> = {
-  'task-show': 'LDA 14\nOUT', 'task-add': 'LDA 15\nADD 14\nOUT', 'task-triple': 'LDA 15\nADD 15\nADD 15\nOUT', 'task-both': 'LDA 14\nOUT\nADD 15\nOUT',
-  'task-mix': 'LDA 14\nADD 14\nADD 15\nOUT', 'task-twice': 'LDA 14\nADD 15\nSTA 13\nADD 13\nOUT',
-  'task-sum3': 'LDA 13\nADD 14\nADD 15\nOUT', 'task-diff': 'LDA 14\nSUB 15\nOUT', 'task-change': 'LDA 15\nSUB 13\nSUB 14\nOUT',
-  'task-eight': 'LDA 15\nADD 15\nSTA 14\nADD 14\nSTA 14\nADD 14\nOUT', 'task-plus10': 'LDI 10\nADD 15\nOUT', 'task-count': 'ADD 15\nOUT\nJMP 0',
-}
+const ANSWERS = Object.fromEntries(TASKS.map((t) => [t.id, t.solution.join('\n')]))
 const passes = (id: string, code: string) => {
   const task = TASKS.find((t) => t.id === id)!
   const r = testTask(task, code + taskStart(task), config)
@@ -33,11 +28,14 @@ describe('guidance', () => {
   })
   it('every exercise accepts a right program and refuses the others', () => {
     for (const task of TASKS) {
-      expect(passes(task.id, ANSWERS[task.id]), task.id).toBe(true)
+      // The solution students can open must pass its own test.
+      expect(testTask(task, solutionSource(task), config), task.id).toMatchObject({ tests: task.sets.map(() => ({ ok: true })) })
       // Only exercises with the same numbers: adding an empty address changes nothing.
       for (const other of TASKS) if (other !== task && other.at.join() === task.at.join()) expect(passes(task.id, ANSWERS[other.id]), `${other.id} for ${task.id}`).toBe(false)
       expect(testTask(task, taskStart(task), config)).toEqual({ problem: 'There is no command yet.' })
     }
+    // Other right answers count as well.
+    expect(passes('task-add', 'LDA 15\nADD 14\nOUT')).toBe(true)
     // Six right values, but it stops; and eight times the long way.
     expect(passes('task-count', 'ADD 15\nOUT\n'.repeat(6))).toBe(false)
     expect(passes('task-count', 'ADD 15\nSTA 14\nOUT\nJMP 0')).toBe(true)

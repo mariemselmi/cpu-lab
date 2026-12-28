@@ -49,8 +49,8 @@ export function CycleTable({ onOpen }: { onOpen: () => void }) {
                 <td className="mono px-3 py-1.5">
                   <button className="link" onClick={(e) => { e.stopPropagation(); inspect(index); onOpen() }} aria-label={`Look at cycle ${index + 1}`}>{h.before.cycle + 1}</button>
                 </td>
-                <td className="mono px-3 py-1.5">{h.manual ? 'by hand' : h.before.microstep < FETCH_STATES ? <span className="text-ink-2">fetch</span> : disassemble(h.before.ir, config)}</td>
-                <td className="mono px-3 py-1.5">{h.manual ? '' : `${stateLetter(h.before.microstep)} ${stateBits(h.before.microstep)}`}</td>
+                <td className="mono px-3 py-1.5">{h.before.microstep < FETCH_STATES ? <span className="text-ink-2">fetch</span> : disassemble(h.before.ir, config)}</td>
+                <td className="mono px-3 py-1.5">{`${stateLetter(h.before.microstep)} ${stateBits(h.before.microstep)}`}</td>
                 <td className="mono px-3 py-1.5">{signalText(h.evaluation.word)}</td>
                 <td className="px-3 py-1.5">{h.evaluation.word === 0 ? <span className="text-ink-2">nothing</span> : describeTransfers(h.evaluation.word)}</td>
                 {COLUMNS.map((c) => {

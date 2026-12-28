@@ -3,7 +3,6 @@ import { transferLabel } from '../content/guide'
 import { describe, expect, it } from 'vitest'
 import { CHECK_LIMIT, checkProgram } from '../components/learn/checkProgram'
 import { COMMANDS } from '../content/commands'
-import { EDGES } from '../components/learn/StateDiagram'
 import { LAB_INSTRUCTIONS, COURSE_INSTRUCTIONS, D0_EQUATION, PROGRAMS, TABLE_SIGNALS, assemble, courseCompatConfig, signalText, stateBits, stateTable } from '../content/course'
 import { clockCycle } from '../cpu/CPU'
 import { createState } from '../cpu/registers'
@@ -56,10 +55,6 @@ describe('the lecture', () => {
     ])
     expect(st).toMatchObject({ a: 44, b: 14, out: 44, pc: 3, microstep: 0 })
   })
-  it('the arrows of the state diagram are those of the state table', () => {
-    const arrows = EDGES.flatMap((e) => (e.commands ?? [null]).map((c) => `${c} ${e.from}>${e.to}`)).sort()
-    expect(arrows).toEqual(stateTable(config).map((r) => `${r.command} ${r.step}>${r.next}`).sort())
-  })
   it('the D0 equation of the slide gives the next Q0 of every row', () => {
     for (const r of stateTable(config)) {
       const [q2, q1, q0] = [...stateBits(r.step)].map(Number)
@@ -88,11 +83,14 @@ describe('the lecture', () => {
   })
   it('ready-made programs show the right values', () => {
     const outputs = Object.fromEntries(PROGRAMS.map((p) => [p.id, checkProgram(p.source, lab, 0)!.outputs]))
-    const { loop, fibonacci, ...ending } = outputs
+    const { loop, fibonacci, turns, downloop, doubleloop, ...ending } = outputs
     expect(ending).toEqual({
       show: [42], add: [44], add3: [60], multiply: [24], each: [5, 10, 15], sub: [16], addsub: [30], down: [10, 8, 6, 4],
-      double: [3, 6, 12, 24], perimeter: [26], swap: [7, 3], store: [7], addi: [27],
+      double: [3, 6, 12, 24], perimeter: [26], swap: [7, 3], store: [7], addi: [27], skip: [30],
     })
+    expect(turns.slice(0, 4)).toEqual([10, 99, 10, 99])
+    expect(downloop.slice(0, 4)).toEqual([100, 90, 80, 70])
+    expect(doubleloop.slice(0, 9)).toEqual([1, 2, 4, 8, 16, 32, 64, 128, 0])
     expect(loop.slice(0, 4)).toEqual([5, 10, 15, 20])
     expect(fibonacci.slice(0, 7)).toEqual([1, 2, 3, 5, 8, 13, 21])
   })

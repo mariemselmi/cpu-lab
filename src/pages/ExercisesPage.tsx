@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { Solution } from '../components/learn/Solution'
 import { openById } from '../components/learn/programs'
 import { TASKS, finishedTasks } from '../content/tasks'
 import { navigate } from '../hooks/useHashRoute'
@@ -10,7 +11,7 @@ export function ExercisesPage() {
   return (
     <div className="sheet" data-testid="exercise-list">
       <h1>Exercises</h1>
-      <p className="lead" data-testid="exercise-progress">{finished.length === 0 ? 'Write each program yourself. It is then run with three sets of numbers.' : `${finished.length} of ${TASKS.length} solved`}</p>
+      <p className="lead"><span data-testid="exercise-progress">{finished.length === 0 ? 'Write each program yourself. It is then run with three sets of numbers.' : `${finished.length} of ${TASKS.length} solved`}</span> <button className="link ml-1 text-[16px]" onClick={() => document.getElementById('solutions')?.scrollIntoView()} data-testid="to-solutions">See the solutions</button></p>
       <table className="problems">
         <thead><tr><th>No.</th><th>Write a program</th><th>In memory</th><th>Display</th><th><span className="sr-only">Open</span></th></tr></thead>
         <tbody>
@@ -32,6 +33,13 @@ export function ExercisesPage() {
           })}
         </tbody>
       </table>
+      <section id="solutions" className="solutions" aria-labelledby="solutions-title" data-testid="solutions">
+        <h2 id="solutions-title">Solutions</h2>
+        <p className="lead">Try the exercise first. Another program can be right too.</p>
+        {TASKS.map((task, i) => (
+          <details key={task.id}><summary><span className="mono">{i + 1}</span> {task.name}</summary><Solution task={task} /></details>
+        ))}
+      </section>
     </div>
   )
 }
