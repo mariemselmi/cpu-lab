@@ -6,6 +6,8 @@ the interface shows one clock cycle at a time, with the value that moves and the
 
 The simulation engine in `src/cpu` is plain TypeScript with no dependency on React or the DOM.
 
+**Try it online:** https://mariemselmi.github.io/cpu-lab/
+
 ## Running
 
 Requires Node.js 20 or later.
