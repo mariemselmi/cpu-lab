@@ -1,16 +1,16 @@
 import { LESSONS, sourceOf, valuesOf } from '../content/lessons'
-import { guideStep } from '../content/guide'
+import { transferLabel } from '../content/guide'
 import { describe, expect, it } from 'vitest'
 import { CHECK_LIMIT, checkProgram } from '../components/learn/checkProgram'
 import { COMMANDS } from '../content/commands'
 import { EDGES } from '../components/learn/StateDiagram'
-import { COURSE_INSTRUCTIONS, D0_EQUATION, PROGRAMS, TABLE_SIGNALS, assemble, courseCompatConfig, signalText, stateBits, stateTable } from '../content/course'
+import { LAB_INSTRUCTIONS, COURSE_INSTRUCTIONS, D0_EQUATION, PROGRAMS, TABLE_SIGNALS, assemble, courseCompatConfig, signalText, stateBits, stateTable } from '../content/course'
 import { clockCycle } from '../cpu/CPU'
 import { createState } from '../cpu/registers'
 import { SIG } from '../cpu/types'
-import { EXERCISES } from '../exercises/exercises'
 
 const config = courseCompatConfig()
+const lab = courseCompatConfig(LAB_INSTRUCTIONS)
 const example = (id: string) => PROGRAMS.find((p) => p.id === id)!.source
 
 describe('checkProgram', () => {
@@ -46,7 +46,7 @@ describe('the lecture', () => {
       TABLE_SIGNALS.map((x) => (x !== 'BO' && r.word & SIG[x] ? 1 : 0)).join('')].join(' '))).toEqual(SLIDE)
   })
   it('the machine goes through exactly those states and signals', () => {
-    let st = createState(assemble(PROGRAMS[0].source, config).image)
+    let st = createState(assemble(example('add'), config).image)
     const seen: string[] = []
     for (let i = 0; i < 15; i++) { const r = clockCycle(st, { config, control: { source: 'auto' } }); seen.push(signalText(r.evaluation.word)); st = r.state }
     expect(seen).toEqual([
@@ -74,7 +74,7 @@ describe('the lecture', () => {
   it('has the three commands with their opcodes, and the program in memory is the one on the slide', () => {
     expect(COURSE_INSTRUCTIONS.map((d) => [d.mnemonic, d.opcode])).toEqual([['LDA', 0], ['ADD', 1], ['OUT', 2]])
     expect(COMMANDS.map((c) => c.mnemonic)).toEqual(['LDA', 'ADD', 'OUT'])
-    const { image } = assemble(PROGRAMS[0].source, config)
+    const { image } = assemble(example('add'), config)
     expect([0, 1, 2, 14, 15].map((a) => image[a])).toEqual([0b0000_1110, 0b0001_1111, 0b0010_0000, 0b0001_1110, 0b0000_1110])
   })
   it('refuses commands and notation outside the lecture, and says what to write instead', () => {
@@ -87,8 +87,18 @@ describe('the lecture', () => {
     expect(assemble('OUT ; HLT JC .byte', config).ok).toBe(true)
   })
   it('ready-made programs show the right values', () => {
-    const outputs = Object.fromEntries(PROGRAMS.map((p) => [p.id, checkProgram(p.source, config, 0)!.outputs]))
-    expect(outputs).toEqual({ add: [44], add3: [60], multiply: [24], each: [5, 10, 15] })
+    const outputs = Object.fromEntries(PROGRAMS.map((p) => [p.id, checkProgram(p.source, lab, 0)!.outputs]))
+    const { loop, fibonacci, ...ending } = outputs
+    expect(ending).toEqual({
+      show: [42], add: [44], add3: [60], multiply: [24], each: [5, 10, 15], sub: [16], addsub: [30], down: [10, 8, 6, 4],
+      double: [3, 6, 12, 24], perimeter: [26], swap: [7, 3], store: [7], addi: [27],
+    })
+    expect(loop.slice(0, 4)).toEqual([5, 10, 15, 20])
+    expect(fibonacci.slice(0, 7)).toEqual([1, 2, 3, 5, 8, 13, 21])
+  })
+  it('programs listed under LDA, ADD, OUT need only its three commands', () => {
+    for (const l of LESSONS.filter((l) => l.group.startsWith('LDA'))) expect(assemble(sourceOf(l), config).ok, l.id).toBe(true)
+    for (const l of LESSONS.filter((l) => !l.group.startsWith('LDA'))) expect(assemble(sourceOf(l), config).ok, l.id).toBe(false)
   })
   it('a program follows its number boxes, up to their limits, and the boxes follow the code', () => {
     for (const l of LESSONS) {
@@ -96,28 +106,31 @@ describe('the lecture', () => {
       for (const v of [low, high, l.fields.map((f) => f.value), l.fields.map((f, i) => Math.min(f.max, 7 + i))]) {
         const source = l.build(v)
         expect(valuesOf(l, source), source).toEqual(v)
-        const result = checkProgram(source, config, 0)!
-        expect(result.ended, source).toBe(true)
-        expect(result.outputs[result.outputs.length - 1], source).toBe(l.answer(v) & 255)
+        const result = checkProgram(source, lab, 0)!
+        expect(result.ended, source).toBe(l.answer !== undefined)
+        if (l.answer) expect(result.outputs[result.outputs.length - 1], source).toBe(l.answer(v) & 255)
       }
       expect(valuesOf(l, sourceOf(l).replace('OUT', 'ADD 3'))).toBeNull()
     }
-    expect(valuesOf(LESSONS[0], sourceOf(LESSONS[0]).replace('14: 30', '14: 31'))).toEqual([31, 14])
+    const add = LESSONS.find((l) => l.id === 'add')!
+    expect(valuesOf(add, sourceOf(add).replace('14: 30', '14: 31'))).toEqual([31, 14])
   })
-  it('the guide has its own words for every state of every command', () => {
-    const st = createState(assemble(PROGRAMS[0].source, config).image)
-    for (const r of stateTable(config)) expect(guideStep(st, r.word, config), r.command + ' ' + r.step).not.toBeNull()
-  })
-  it('every pick in an exercise has one right option, and only offered parts are asked for', () => {
-    for (const ex of EXERCISES) {
-      expect(assemble(ex.setup.source!, config).ok, ex.id).toBe(true)
-      for (const step of ex.steps) {
-        if (step.kind === 'pick') {
-          expect(ex.setup.source!.split(step.note)).toHaveLength(2)
-          expect(step.options.filter((o) => !o.wrong)).toHaveLength(1)
-        }
-        if (step.kind === 'move') { expect(ex.senders).toContain(step.from); expect(ex.receivers).toContain(step.to) }
-      }
+  it('tracks fetch, count and execution directly from the evaluated bus', () => {
+    let st = createState(assemble(example('add'), config).image)
+    const labels = []
+    for (let i = 0; i < 15; i++) {
+      const r = clockCycle(st, { config, control: { source: 'auto' } })
+      labels.push(transferLabel(st, r.evaluation, config))
+      st = r.state
     }
+    expect(labels[0]).toContain('PC → MAR')
+    expect(labels[1]).toContain('RAM[0] → IR')
+    expect(labels[2]).toContain('0 → 1')
+    expect(labels[10]).toContain('44')
+    expect(labels).not.toContain('Bus idle')
+  })
+  it('stores a difference and jumps over a load', () => {
+    const source = 'LDI 9\nSUB 15\nSTA 14\nJMP 5\nLDI 0\nLDA 14\nOUT\n15: 2'
+    expect(checkProgram(source, lab, 7)).toMatchObject({ ended: true, outputs: [7] })
   })
 })

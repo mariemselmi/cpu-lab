@@ -1,16 +1,19 @@
 import type { ReactNode } from 'react'
-import { SIGNAL_INFO } from '../../cpu/controlUnit'
+import { labSignalInfo as SIGNAL_INFO } from '../../content/course'
 import type { SignalName } from '../../cpu/types'
+import { signalColor } from './layout'
 
 /* ---------- LEDs ---------- */
 
-export type LedColor = 'red' | 'green' | 'yellow' | 'blue'
+export type LedColor = 'red' | 'green' | 'yellow' | 'blue' | 'orange' | 'grey'
 
 const LED: Record<LedColor, { on: string; onEdge: string; off: string; offEdge: string }> = {
   red: { on: '#ee3324', onEdge: '#a31d12', off: '#dcbab5', offEdge: '#a98782' },
   green: { on: '#2fb84a', onEdge: '#1c7a30', off: '#bcd5bf', offEdge: '#86a78b' },
   yellow: { on: '#f1bd12', onEdge: '#a57f08', off: '#e3d9ad', offEdge: '#b1a572' },
   blue: { on: '#2f80f0', onEdge: '#1b55a8', off: '#bccbe2', offEdge: '#8598b8' },
+  orange: { on: '#e2622f', onEdge: '#9a3412', off: '#ecd0c3', offEdge: '#bf9a88' },
+  grey: { on: '#5a636d', onEdge: '#2f363d', off: '#d5d9dc', offEdge: '#9aa1a7' },
 }
 
 export function Led(props: {
@@ -62,7 +65,7 @@ export function BitLeds(props: {
     const cx = x + i * pitch + (width === 8 && i >= 4 ? 5 : 0)
     leds.push(
       <g key={bit}>
-        {selectedBit === bit && <rect x={cx - 8} y={y - 9} width={16} height={31} fill="none" stroke="#245b75" strokeWidth={1.5} rx={2} />}
+        {selectedBit === bit && <rect x={cx - 8} y={y - 9} width={16} height={31} fill="none" stroke="#15171a" strokeWidth={1.5} rx={2} />}
         <Led
           cx={cx} cy={y} on={on}
           color={typeof color === 'function' ? color(bit) : color}
@@ -146,20 +149,20 @@ export function Board(props: {
       data-testid={testId}
       data-selected={selected ? '1' : '0'}
       data-dimmed={dimmed ? '1' : '0'}
-      opacity={dimmed ? 0.5 : 1}
+      opacity={dimmed ? 0.75 : 1}
       style={{ transition: 'opacity 250ms' }}
       role="button"
       tabIndex={0}
       aria-label={`${title}${selected ? ' (selected)' : ''}`}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSelect() } }}
     >
-      <rect width={w} height={h} rx={3} fill="#f2efe6" stroke={selected ? '#245b75' : '#c9c4b3'} strokeWidth={selected ? 2.2 : 1} />
+      <rect width={w} height={h} rx={3} fill="#f2efe6" stroke={selected ? '#15171a' : '#c9c4b3'} strokeWidth={selected ? 2.2 : 1} />
       {/* tie-point field, power rails and the centre channel the DIP packages straddle */}
       <rect x={6} y={24} width={w - 12} height={h - 30} fill="url(#bb-holes)" />
       <line x1={8} y1={26.5} x2={w - 8} y2={26.5} stroke="#cf5a4e" strokeWidth={1} opacity={0.6} />
       <line x1={8} y1={h - 8.5} x2={w - 8} y2={h - 8.5} stroke="#4c7db3" strokeWidth={1} opacity={0.6} />
       <line x1={8} y1={chipY + CHIP_H / 2} x2={w - 8} y2={chipY + CHIP_H / 2} stroke="#e0dbcb" strokeWidth={4} />
-      <text x={12} y={17} className="ws-title">{title}</text>
+      <text x={12} y={19} className="ws-title" style={{ fontSize: 18 }}>{title}</text>
       {note && <text x={w - 12} y={17} textAnchor="end" className="ws-sub">{note}</text>}
       {chips.map((c, i) => {
         const el = <Chip key={i} x={cx} y={chipY} pins={c.pins} label={c.label} />
@@ -169,7 +172,7 @@ export function Board(props: {
       {children}
       {captured && (
         <g>
-          <rect x={1.5} y={1.5} width={w - 3} height={h - 3} rx={2.5} fill="none" stroke="#1d62a1" strokeWidth={2} strokeDasharray="6 3" />
+          <rect x={1.5} y={1.5} width={w - 3} height={h - 3} rx={2.5} fill="none" stroke="#14713f" strokeWidth={2} strokeDasharray="6 3" />
         </g>
       )}
     </g>
@@ -208,8 +211,8 @@ export function SignalTag(props: { x: number; y: number; name: SignalName; activ
       data-active={active ? '1' : '0'}
     >
       <title>{`${name} — ${info.title}: ${info.effect}${interactive ? ' Click to toggle.' : ''}`}</title>
-      <rect x={x} y={y} width={w} height={15} rx={2} fill={active ? '#1e5aa8' : '#fbfaf5'} stroke={active ? '#143f78' : '#a3a9ae'} strokeWidth={0.9} />
-      <circle cx={x + 6.5} cy={y + 7.5} r={2.6} fill={active ? '#bfe0ff' : '#c9ced3'} stroke={active ? '#e8f4ff' : '#a3a9ae'} strokeWidth={0.6} />
+      <rect x={x} y={y} width={w} height={15} rx={2} fill={active ? signalColor(name) : '#fbfaf5'} stroke={active ? signalColor(name) : '#a3a9ae'} strokeWidth={0.9} />
+      <circle cx={x + 6.5} cy={y + 7.5} r={2.6} fill={active ? '#fff' : '#c9ced3'} stroke={active ? '#fff' : '#a3a9ae'} strokeWidth={0.6} />
       <text x={x + 20.5} y={y + 11.2} textAnchor="middle" className="ws-tag" fill={active ? '#fff' : '#5a626b'}>{name}</text>
     </g>
   )
@@ -223,9 +226,8 @@ const SEGMENTS: Record<string, number> = {
   A: 0x77, B: 0x1f, C: 0x4e, D: 0x3d, E: 0x4f, F: 0x47, '-': 0x01, ' ': 0x00,
 }
 
-export function SevenSegmentDigit({ x, y, char, w = 24, h = 42 }: { x: number; y: number; char: string; w?: number; h?: number }) {
+export function SevenSegmentDigit({ x, y, char, w = 24, h = 42, t = 4 }: { x: number; y: number; char: string; w?: number; h?: number; /** Segment thickness. */ t?: number }) {
   const bits = SEGMENTS[char] ?? 0
-  const t = 4 // segment thickness
   const g = 1 // gap
   const hw = w - 2 * t
   const vh = (h - 3 * t) / 2

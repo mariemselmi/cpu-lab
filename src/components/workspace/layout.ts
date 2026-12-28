@@ -1,3 +1,4 @@
+import { SIGNAL_INFO } from '../../cpu/controlUnit'
 import { SIG, type BusSourceId, type ComponentId, type Evaluation, type LoadTargetId, type SignalName } from '../../cpu/types'
 
 /**
@@ -53,13 +54,13 @@ export const BUS_LINKS: { component: ComponentId; bits: 4 | 8 }[] = [
 
 export const COMPONENT_SIGNALS: Record<ComponentId, SignalName[]> = {
   CLOCK: [],
-  PC: ['CO', 'CE'],
+  PC: ['CO', 'CE', 'J'],
   MAR: ['MI'],
   RAM: ['RO', 'RI'],
   IR: ['II', 'IO'],
   A: ['AI', 'AO'],
   B: ['BI'],
-  ALU: ['EO', 'X2', 'X1', 'X0'],
+  ALU: ['EO', 'SU', 'X2', 'X1', 'X0'],
   FLAGS: ['FI'],
   OUT: ['OI'],
   CONTROL: [],
@@ -139,9 +140,14 @@ export function involvedModules(ev: Evaluation): Set<ComponentId> {
 export const WIRE_COLORS = {
   idle: '#929ba3',
   out: '#b9451c',
-  in: '#1d62a1',
+  in: '#14713f',
   conflict: '#b3261e',
-  direct: '#4f7f6c',
+  direct: '#6a5a9c',
   control: '#7d8fae',
-  controlActive: '#1e5aa8',
+  /** A signal that neither sends nor stores: CE, SU. */
+  other: '#4d5660',
 }
+
+/** Orange sends, green stores, as in the diagram. */
+export const signalColor = (s: SignalName) =>
+  ({ 'bus-out': WIRE_COLORS.out, 'bus-in': WIRE_COLORS.in, control: WIRE_COLORS.other })[SIGNAL_INFO[s].kind]

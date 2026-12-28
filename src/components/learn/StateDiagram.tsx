@@ -25,10 +25,16 @@ export function StateDiagram() {
   const command = ev.decoded.mnemonic
   /** The opcode reaches the control unit only when state b is over. */
   const known = !manual && (over || state.microstep >= 2) && config.instructions.some((d) => d.mnemonic === command)
-  const takes = (e: Edge) => known && (e.commands === null || e.commands.includes(command))
+  // Same six nodes, with the edge labels resolved for the current instruction.
+  const route = config.instructions.find(i => i.mnemonic === command)
+  const takes = (e: Edge) => {
+    if (!known || !route) return false
+    const length = config.microcode[`op:${route.opcode}`][0].length
+    return e.from < length && (e.from + 1) % length === e.to
+  }
   const routes = config.instructions.map((d) => ({ name: d.mnemonic, path: config.microcode[`op:${d.opcode}`][0].map((_, i) => stateLetter(i)) }))
   const signals = (e: Edge) => {
-    const d = config.instructions.find((i) => e.commands === null || e.commands.includes(i.mnemonic))!
+    const d = takes(e) && route ? route : config.instructions.find((i) => e.commands === null || e.commands.includes(i.mnemonic))!
     return signalText(config.microcode[`op:${d.opcode}`][0][e.from])
   }
   const ACCENT = 'var(--color-accent)'
@@ -36,11 +42,11 @@ export function StateDiagram() {
   return (
     <div className="absolute inset-0 flex flex-col gap-1">
     <div className="flex flex-none flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px]" data-testid="routes">
-      <p className="min-w-[260px] flex-1"><strong className="font-semibold">The same for every program:</strong> this is how the control unit is built. Each command only chooses its route.</p>
-      <ul className="flex flex-wrap gap-1.5">
+      <p className="min-w-[260px] flex-1">X means any opcode. The filled state is the present one.</p>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1">
         {routes.map((r) => {
           const on = known && r.name === command
-          return <li key={r.name} className={`mono rounded-md border px-2 py-1 text-[13px] ${on ? 'border-accent bg-accent text-white' : 'border-rule-soft bg-white'}`} data-testid={`route-${r.name}`} data-on={on ? '1' : '0'}><strong className="font-semibold">{r.name}</strong> {r.path.join(' ')}</li>
+          return <li key={r.name} className={`mono px-1.5 py-0.5 text-[14px] ${on ? 'bg-go' : ''}`} data-testid={`route-${r.name}`} data-on={on ? '1' : '0'}><strong className="font-semibold">{r.name}</strong> {r.path.join(' ')}</li>
         })}
       </ul>
     </div>
@@ -51,8 +57,8 @@ export function StateDiagram() {
         ))}
       </defs>
       {EDGES.map((e) => {
-        const on = !manual && !over && e.from === state.microstep && (e.from < FETCH_STATES || (e.commands?.includes(command) ?? true))
-        const name = e.commands === null ? 'X' : e.commands.join(' or ')
+        const on = !manual && !over && e.from === state.microstep && (e.from < FETCH_STATES || takes(e))
+        const name = e.commands === null ? 'X' : takes(e) ? command : e.commands.join(' or ')
         return (
           <g key={`${e.from}-${e.to}`} data-testid={`edge-${stateLetter(e.from)}-${stateLetter(e.to)}`} data-on={on ? '1' : '0'} data-route={takes(e) ? '1' : '0'} opacity={known && !takes(e) ? 0.4 : 1}>
             <path d={e.path} fill="none" style={{ stroke: on || takes(e) ? ACCENT : INK }} strokeWidth={on ? 8 : takes(e) ? 4 : 2.5} markerEnd={`url(#fsm-${on || takes(e) ? 'on' : 'off'})`} />
@@ -64,9 +70,9 @@ export function StateDiagram() {
         const on = !manual && step === state.microstep
         return (
           <g key={step} data-testid={`node-${stateLetter(step)}`} data-current={on ? '1' : '0'}>
-            <circle cx={x} cy={y} r={58} style={{ fill: on ? ACCENT : '#fff', stroke: on ? ACCENT : INK }} strokeWidth={3} />
-            <text x={x} y={y - 2} textAnchor="middle" style={{ fontFamily: 'var(--font-sans)', fontSize: 40, fontWeight: 600, fill: on ? '#fff' : 'var(--color-ink)' }}>{stateLetter(step)}</text>
-            <text x={x} y={y + 30} textAnchor="middle" style={{ fontFamily: 'var(--font-mono)', fontSize: 25, fill: on ? '#fff' : INK }}>{stateBits(step)}</text>
+            <circle cx={x} cy={y} r={58} style={{ fill: on ? 'var(--color-go)' : '#fff', stroke: ACCENT }} strokeWidth={3} />
+            <text x={x} y={y - 2} textAnchor="middle" style={{ fontFamily: 'var(--font-sans)', fontSize: 40, fontWeight: 700, fill: ACCENT }}>{stateLetter(step)}</text>
+            <text x={x} y={y + 30} textAnchor="middle" style={{ fontFamily: 'var(--font-mono)', fontSize: 25, fill: on ? ACCENT : INK }}>{stateBits(step)}</text>
           </g>
         )
       })}

@@ -1,12 +1,3 @@
-/**
- * The CPU of the course lecture (CPU-Fall26.pptx), laid over the engine in src/cpu.
- *
- * The lecture defines three commands (LDA 0000, ADD 0001, OUT 0010), six
- * states a to f (000 to 101, held by three flip-flops Q2 Q1 Q0), and the
- * control signals of each. LDA takes five states, ADD six and OUT four. The engine models a larger machine; the interface imports the
- * instruction set, the assembler and the ready-made programs from here, so
- * none of its pages offers anything the lecture lacks.
- */
 import { LESSONS, sourceOf } from './lessons'
 import { assemble as engineAssemble, type AsmError, type AsmResult } from '../cpu/assembler'
 import { SIGNAL_INFO } from '../cpu/controlUnit'
@@ -47,24 +38,40 @@ const EXECUTE: Record<string, number[]> = {
   LDA: [SIG.IO | SIG.MI, SIG.RO | SIG.AI],
   ADD: [SIG.IO | SIG.MI, SIG.RO | SIG.BI, SIG.EO | SIG.AI],
   OUT: [SIG.AO | SIG.OI],
+  SUB: [SIG.IO | SIG.MI, SIG.RO | SIG.BI, SIG.EO | SIG.SU | SIG.AI],
+  STA: [SIG.IO | SIG.MI, SIG.AO | SIG.RI],
+  LDI: [SIG.IO | SIG.AI],
+  JMP: [SIG.IO | SIG.J],
 }
 
 /** The lecture's machine. */
-export function courseCompatConfig(): MachineConfig {
+export const LAB_INSTRUCTIONS = [...COURSE_INSTRUCTIONS,
+  command('SUB', 3, 'address', 'Subtract a memory value from A.'),
+  command('STA', 4, 'address', 'Write A to memory.'),
+  command('LDI', 5, 'immediate', 'Load the four-bit value directly into A.'),
+  command('JMP', 6, 'address', 'Load the next instruction address into PC.'),
+]
+
+/** Commands this lab adds to the lecture's three. */
+export const isExtra = (mnemonic: string) => mnemonic !== '' && !COURSE_INSTRUCTIONS.some((d) => d.mnemonic === mnemonic)
+
+// Keep the original lecture profile available for exact slide checks.
+export function courseCompatConfig(instructions = COURSE_INSTRUCTIONS): MachineConfig {
   const c = cloneConfig(createCompatConfig())
-  c.instructions = COURSE_INSTRUCTIONS.map((d) => ({ ...d }))
+  c.instructions = instructions.map((d) => ({ ...d }))
   // The engine keeps one row for each flag condition; the course has no flags, so they are alike.
   const rows = (execute: number[]) => [0, 1, 2, 3].map(() => [...FETCH, ...execute])
   for (let op = 0; op < 16; op++) c.microcode[`op:${op}`] = rows([0])
-  for (const d of COURSE_INSTRUCTIONS) c.microcode[`op:${d.opcode}`] = rows(EXECUTE[d.mnemonic])
+  for (const d of instructions) c.microcode[`op:${d.opcode}`] = rows(EXECUTE[d.mnemonic])
   return c
 }
 export const courseExtendedConfig = () => withoutHalt(createExtendedConfig())
 
 /** The control signals of the lecture, in the order of its state table. BO is on the slides but no command uses it. */
 export const TABLE_SIGNALS = ['MI', 'RI', 'RO', 'IO', 'II', 'AI', 'AO', 'EO', 'BO', 'BI', 'OI', 'CE', 'CO'] as const
-export type TableSignal = (typeof TABLE_SIGNALS)[number]
-const COURSE_SIGNALS = TABLE_SIGNALS.filter((s): s is Exclude<TableSignal, 'BO'> => s !== 'BO')
+export const LAB_SIGNALS = [...TABLE_SIGNALS, 'SU', 'J'] as const
+export type TableSignal = (typeof LAB_SIGNALS)[number]
+const COURSE_SIGNALS = LAB_SIGNALS.filter((s): s is Exclude<TableSignal, 'BO'> => s !== 'BO')
 
 /** Control signals that can be switched: the lecture's, without BO, which the machine does not have. */
 export const courseSignals = (_config?: MachineConfig): SignalName[] => [...COURSE_SIGNALS]
@@ -133,4 +140,9 @@ export function programEnded(cpu: CPUState, cellKinds: AsmResult['cellKinds']): 
 export const PROGRAMS: ExampleProgram[] = LESSONS.map((l) => ({ id: l.id, name: l.name, mode: 'compat', description: l.description, source: sourceOf(l) }))
 
 /** The lecture's program, with the numbers its memory table holds. */
-export const DEFAULT_PROGRAM: ExampleProgram = PROGRAMS[0]
+export const DEFAULT_PROGRAM: ExampleProgram = PROGRAMS.find((p) => p.id === 'add')!
+
+export const labSignalInfo = {
+  ...SIGNAL_INFO,
+  SU: { ...SIGNAL_INFO.SU, effect: 'Selects A − B on the ALU.' },
+}

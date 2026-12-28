@@ -31,7 +31,7 @@ export function StateTable() {
           <tr
             key={r.key}
             onClick={() => select({ component: r.id })}
-            className={`cursor-pointer ${selected?.component === r.id ? 'bg-select' : changed(r.key) ? 'bg-[#e8f0f7]' : ''}`}
+            className={`cursor-pointer ${selected?.component === r.id ? 'bg-select' : changed(r.key) ? 'bg-[#dff1e6]' : ''}`}
           >
             <td className="font-medium">{r.name}</td>
             <td className="mono" data-testid={`state-${r.key}-bin`}>{toBinSpaced(r.value, r.width)}</td>

@@ -26,7 +26,7 @@ export function PartCard({ circuit }: { circuit: 'diagram' | 'breadboard' }) {
   }
   const v = values[id]
   return (
-    <aside className={`absolute top-2 z-10 w-[300px] max-w-[calc(100%-16px)] rounded-md border border-rule bg-panel p-4 shadow-xl ${ON_RIGHT[circuit].includes(id) ? 'left-2' : 'right-2'}`} aria-label="About this part" data-testid="part-drawer">
+    <aside className={`absolute top-2 z-10 w-[300px] max-w-[calc(100%-16px)] border-[1.5px] border-ink bg-white p-4 ${ON_RIGHT[circuit].includes(id) ? 'left-2' : 'right-2'}`} aria-label="About this part" data-testid="part-drawer">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-[15px] font-semibold leading-snug" data-testid="part-title">{info.name}{id === 'RAM' ? `, address ${address}` : ''}</h3>
         <button className="btn btn-sm" onClick={() => select(null)}>Close</button>

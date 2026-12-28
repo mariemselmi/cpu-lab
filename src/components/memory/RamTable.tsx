@@ -67,7 +67,7 @@ export function RamTable() {
               key={i}
               data-testid={`ram-row-${i}`}
               data-mar={isMar ? '1' : '0'}
-              className={isMar ? 'bg-[#f6e7a8]' : picked ? 'bg-select' : written === i ? 'bg-[#e8f0f7]' : ''}
+              className={isMar ? 'bg-[#cfe2f7]' : picked ? 'bg-select' : written === i ? 'bg-[#dff1e6]' : ''}
               onClick={() => select({ component: 'RAM', address: i })}
             >
               <td className="mono whitespace-nowrap">

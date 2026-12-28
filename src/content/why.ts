@@ -3,7 +3,7 @@ import { explainStep as engineExplain, type StepExplanation } from '../cpu/expla
 import { FETCH_STATES, stateBits } from './course'
 import { SIG, type CPUState, type Evaluation } from '../cpu/types'
 
-const { MI, RO, IO, II, AI, AO, EO, BI, OI, CE, CO } = SIG
+const { SU, RI, J, MI, RO, IO, II, AI, AO, EO, BI, OI, CE, CO } = SIG
 
 const REASONS = new Map<number, string>([
   [MI | CO, 'Memory opens the address that the MAR holds. The PC knows where the next command is, so its value goes there first.'],
@@ -13,6 +13,10 @@ const REASONS = new Map<number, string>([
   [RO | AI, 'This is what the command is for: the number from memory is now in A.'],
   [RO | BI, 'The ALU works with A and B. Both numbers must be in place first.'],
   [EO | AI, 'The ALU has added A and B. The result goes back into A.'],
+  [EO | SU | AI, 'SU selects A − B. EO and AI return the difference to A.'],
+  [AO | RI, 'The MAR selects the cell. RI stores the byte from A.'],
+  [IO | AI, 'LDI uses the operand directly, without a second RAM read.'],
+  [IO | J, 'J replaces the sequential address in the PC with the operand.'],
   [AO | OI, 'The display shows what OUT holds, so A is copied there.'],
 ])
 
@@ -28,6 +32,7 @@ export function explainStep(state: CPUState, ev: Evaluation, manual: boolean): S
   const title = own ? `T${state.microstep} — ${own}` : e.title
   return {
     ...e,
+    lines: e.lines.map(line => line.startsWith('SU selects') ? 'SU selects subtraction (A − B).' : line),
     phase: manual || e.phase === 'halt' ? e.phase : state.microstep < FETCH_STATES ? 'fetch' : 'execute',
     title: manual ? e.title : title.replace(/^T(\d)/, (_, t) => `State ${stateBits(Number(t))}`),
     why: REASONS.get(ev.word) ?? (ev.word === 0 && !manual ? 'All outputs are 0 in this state.' : e.why),

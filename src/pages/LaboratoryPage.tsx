@@ -30,7 +30,7 @@ function Section(props: { title: string; children: ReactNode; defaultOpen?: bool
     <section className="border-b border-rule-soft last:border-b-0" data-testid={props.testId}>
       <h2 className="flex items-center">
         <button
-          className="flex flex-1 items-center gap-1.5 px-3 py-2 text-left text-[14px] font-semibold hover:bg-[#f0f2f1]"
+          className="flex flex-1 items-center gap-1.5 px-3 py-2 text-left text-[14px] font-semibold hover:bg-[#edf4fc]"
           aria-expanded={open} onClick={() => setOpen(!open)}
         >
           <svg width={9} height={9} viewBox="0 0 10 10" aria-hidden="true" style={{ transform: open ? 'rotate(90deg)' : undefined }}>
@@ -80,9 +80,9 @@ export function BenchPage() {
   const [leftW, setLeftW] = useState(() => (window.innerWidth < 1600 ? 276 : 310))
   const [rightW, setRightW] = useState(() => (window.innerWidth < 1600 ? 318 : 360))
   const [traceH, setTraceH] = useState(104)
-  const [leftOpen, setLeftOpen] = useState(true)
+  const [leftOpen, setLeftOpen] = useState(false)
   const [rightOpen, setRightOpen] = useState(true)
-  const [traceOpen, setTraceOpen] = useState(() => window.innerHeight >= 980)
+  const [traceOpen, setTraceOpen] = useState(false)
   const growLeft = useCallback((d: number) => setLeftW((w) => clamp(w + d, 250, 520)), [])
   const growRight = useCallback((d: number) => setRightW((w) => clamp(w - d, 280, 560)), [])
   const growTrace = useCallback((d: number) => setTraceH((h) => clamp(h - d, 60, 460)), [])
@@ -90,7 +90,7 @@ export function BenchPage() {
   const program = (
     <>
       <ProgramPanel />
-      <Section title="Memory contents" testId="section-memory">
+      <Section defaultOpen={false} title="Memory contents" testId="section-memory">
         <RamTable />
       </Section>
     </>
@@ -99,7 +99,7 @@ export function BenchPage() {
     <>
       <Section title="Current microstep" testId="section-step"><StepPanel /></Section>
       <Section title="Inspector" testId="section-inspector"><Inspector /></Section>
-      <Section title="Machine state" testId="section-state"><StateTable /></Section>
+      <Section defaultOpen={false} title="Machine state" testId="section-state"><StateTable /></Section>
     </>
   )
   const traceHeader = (
@@ -135,12 +135,12 @@ export function BenchPage() {
           <>
             <aside className="flex min-h-0 flex-none flex-col bg-panel" style={{ width: leftW }} aria-label="Program and memory">
               <div className="min-h-0 flex-1 overflow-y-auto">{program}</div>
-              <button className="flex-none border-t border-rule-soft py-0.5 text-[11.5px] text-ink-2 hover:bg-[#f0f2f1]" onClick={() => setLeftOpen(false)}>Hide panel</button>
+              <button className="flex-none border-t border-rule-soft py-0.5 text-[11.5px] text-ink-2 hover:bg-[#edf4fc]" onClick={() => setLeftOpen(false)}>Hide panel</button>
             </aside>
             <Splitter axis="x" onDrag={growLeft} onStep={growLeft} label="Resize program panel" />
           </>
         ) : (
-          <button className="w-6 flex-none border-r border-rule bg-panel text-[11.5px] text-ink-2 hover:bg-[#f0f2f1]" onClick={() => setLeftOpen(true)} aria-label="Show program and memory panel" title="Show program and memory">
+          <button className="w-6 flex-none border-r border-rule bg-panel text-[11.5px] text-ink-2 hover:bg-[#edf4fc]" onClick={() => setLeftOpen(true)} aria-label="Show program and memory panel" title="Show program and memory">
             <span style={{ writingMode: 'vertical-rl' }}>Program and memory</span>
           </button>
         )}
@@ -159,11 +159,11 @@ export function BenchPage() {
             <Splitter axis="x" onDrag={growRight} onStep={growRight} label="Resize explanation panel" />
             <aside className="flex min-h-0 flex-none flex-col bg-panel" style={{ width: rightW }} aria-label="Explanation and inspector">
               <div className="min-h-0 flex-1 overflow-y-auto">{side}</div>
-              <button className="flex-none border-t border-rule-soft py-0.5 text-[11.5px] text-ink-2 hover:bg-[#f0f2f1]" onClick={() => setRightOpen(false)}>Hide panel</button>
+              <button className="flex-none border-t border-rule-soft py-0.5 text-[11.5px] text-ink-2 hover:bg-[#edf4fc]" onClick={() => setRightOpen(false)}>Hide panel</button>
             </aside>
           </>
         ) : (
-          <button className="w-6 flex-none border-l border-rule bg-panel text-[11.5px] text-ink-2 hover:bg-[#f0f2f1]" onClick={() => setRightOpen(true)} aria-label="Show explanation and inspector panel" title="Show explanation and inspector">
+          <button className="w-6 flex-none border-l border-rule bg-panel text-[11.5px] text-ink-2 hover:bg-[#edf4fc]" onClick={() => setRightOpen(true)} aria-label="Show explanation and inspector panel" title="Show explanation and inspector">
             <span style={{ writingMode: 'vertical-rl' }}>Explanation and inspector</span>
           </button>
         )}

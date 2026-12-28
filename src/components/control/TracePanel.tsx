@@ -30,7 +30,7 @@ export function TracePanel() {
     return (
       <tr
         key={index} data-testid={`trace-row-${index}`}
-        className={`cursor-pointer ${sel ? 'bg-select' : 'hover:bg-[#f0f2f1]'}`}
+        className={`cursor-pointer ${sel ? 'bg-select' : 'hover:bg-[#edf4fc]'}`}
         onClick={() => inspect(sel ? null : index)}
         tabIndex={0}
         onKeyDown={(e) => { if (e.key === 'Enter') inspect(sel ? null : index) }}

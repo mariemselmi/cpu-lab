@@ -27,6 +27,7 @@ export function Workspace({ bare = false }: { bare?: boolean }) {
   const focus = useLab((s) => s.focus)
   const setFocus = useLab((s) => s.setFocus)
   const [t, setT] = useState<Transform>(IDENTITY)
+  const [timeline, setTimeline] = useState(false)
   const [hover, setHover] = useState<string | null>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const drag = useRef<{ id: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null)
@@ -110,12 +111,16 @@ export function Workspace({ bare = false }: { bare?: boolean }) {
         {mode === 'breadboard' && (
           <label className="flex items-center gap-1 text-[12.5px]" title="Act out each transfer along the bus before the clock edge captures it">
             <input type="checkbox" checked={animate} onChange={(e) => setAnimate(e.target.checked)} data-testid="toggle-animate" />
-            Show data moving
+            Motion
           </label>
         )}
         <label className="flex items-center gap-1 text-[12.5px]" title="Fade the parts that take no part in the current step">
           <input type="checkbox" checked={focus} onChange={(e) => setFocus(e.target.checked)} data-testid="toggle-focus" />
-          Highlight active parts
+          Highlight
+        </label>
+        <label className="flex items-center gap-1 text-[12.5px]">
+          <input type="checkbox" checked={timeline} onChange={e => setTimeline(e.target.checked)} data-testid="toggle-timeline" />
+          Timeline
         </label>
         <div className="ml-auto flex items-center gap-1">
           <span className="label mono mr-1">{Math.round(t.k * 100)}%</span>
@@ -124,7 +129,7 @@ export function Workspace({ bare = false }: { bare?: boolean }) {
           <button className="btn btn-sm" onClick={() => setT(IDENTITY)} title="Fit the circuit to the window (0)">Fit</button>
         </div>
       </div>}
-      {!bare && <MicrostepTimeline />}
+      {!bare && timeline && <MicrostepTimeline />}
       <div className="relative min-h-0 flex-1">
         <svg
           ref={svgRef}

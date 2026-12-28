@@ -1,33 +1,37 @@
-import { EXERCISES, finishedExercises } from '../exercises/exercises'
+import { Fragment } from 'react'
+import { openById } from '../components/learn/programs'
+import { TASKS, finishedTasks } from '../content/tasks'
 import { navigate } from '../hooks/useHashRoute'
 
-/** All exercises at a glance: finished ones ticked, the next one marked in green. */
+/** The programs to write, as a problem sheet: what goes in, what must come out. */
 export function ExercisesPage() {
-  const finished = finishedExercises()
-  const next = EXERCISES.find((e) => !finished.includes(e.id))
+  const finished = finishedTasks()
+  const next = TASKS.find((t) => !finished.includes(t.id))
   return (
-    <div className="mx-auto max-w-[980px]" data-testid="exercise-list">
-      <h1 className="text-[24px] font-semibold">Exercises</h1>
-      <p className="mt-1 text-[15px] text-ink-2" data-testid="exercise-progress">{finished.length === 0 ? 'Start with number 1. The green box always says what to do.' : `${finished.length} of ${EXERCISES.length} done`}</p>
-      <ol className="mt-5 grid gap-3 md:grid-cols-2">
-        {EXERCISES.map((ex, i) => {
-          const done = finished.includes(ex.id)
-          const isNext = ex === next
-          return (
-            <li key={ex.id}>
-              <button onClick={() => navigate('exercises', ex.id)} data-testid={`start-${ex.id}`}
-                className={`flex h-full w-full cursor-pointer items-center gap-4 rounded-lg border-2 px-4 py-3.5 text-left ${isNext ? 'border-go bg-go-bg' : 'border-rule-soft bg-white hover:border-accent hover:bg-select'}`}>
-                <span aria-hidden="true" className={`flex h-10 w-10 flex-none items-center justify-center rounded-full text-[17px] font-semibold ${done || isNext ? 'bg-go text-white' : 'bg-select text-accent-dark'}`}>{done ? '✓' : i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-semibold">{ex.title}{done && <span className="sr-only"> (done)</span>}</span>
-                  <span className="block text-[14px] text-ink-2">{ex.goal}</span>
-                </span>
-                {isNext && <span className="btn btn-primary btn-lg flex-none">Start</span>}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+    <div className="sheet" data-testid="exercise-list">
+      <h1>Exercises</h1>
+      <p className="lead" data-testid="exercise-progress">{finished.length === 0 ? 'Write each program yourself. It is then run with three sets of numbers.' : `${finished.length} of ${TASKS.length} solved`}</p>
+      <table className="problems">
+        <thead><tr><th>No.</th><th>Write a program</th><th>In memory</th><th>Display</th><th><span className="sr-only">Open</span></th></tr></thead>
+        <tbody>
+          {TASKS.map((task, i) => {
+            const done = finished.includes(task.id)
+            const shows = task.expect(task.sets[0])
+            return (
+              <Fragment key={task.id}>
+                {task.group !== TASKS[i - 1]?.group && <tr className="needs"><th colSpan={5}>{i > 0 && 'With '}{task.group}</th></tr>}
+                <tr className="problem" data-next={task === next ? '1' : undefined} onClick={() => { openById(task.id); navigate('laboratory') }}>
+                  <td className="mono">{i + 1}</td>
+                  <td><b>{task.name}</b><span>{task.goal}</span></td>
+                  <td className="mono">{task.at.map((a, k) => <span key={a}>{a}: {task.sets[0][k]}</span>)}</td>
+                  <td className="mono display-value">{shows.slice(0, 3).join(', ')}{task.endless ? '…' : ''}</td>
+                  <td><button className={`btn ${task === next ? 'btn-primary' : ''}`} data-testid={`open-${task.id}`} aria-label={`${done ? 'Solved. Open' : 'Start'}: ${task.name}`}>{done ? '✓ Solved' : 'Start'}</button></td>
+                </tr>
+              </Fragment>
+            )
+          })}
+        </tbody>
+      </table>
     </div>
   )
 }

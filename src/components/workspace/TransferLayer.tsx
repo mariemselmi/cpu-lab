@@ -130,7 +130,7 @@ export function TransferLayer({ transfer }: { transfer: Transfer | null }) {
       })}
       {increment && (
         <g transform={`translate(${pc.x + 268} ${pc.y + 58})`} data-testid="token-increment">
-          <rect x={-22} y={-10} width={44} height={20} rx={3} fill={WIRE_COLORS.controlActive} stroke="#fff" strokeWidth={1.2} />
+          <rect x={-22} y={-10} width={44} height={20} rx={3} fill={WIRE_COLORS.in} stroke="#fff" strokeWidth={1.2} />
           <text y={4.2} textAnchor="middle" style={{ fontFamily: 'var(--font-mono)', fontSize: 12, fontWeight: 500, fill: '#fff' }}>
             {transfer.state.pc}+1
           </text>

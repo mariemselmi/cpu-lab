@@ -19,7 +19,7 @@ export const SCH = { w: 1000, h: 680 }
 const BUS_X = 500
 const INK = '#20252b'
 const DIM = '#9aa1a7'
-const ACCENT = '#245b75'
+const ACCENT = '#15171a'
 const FAULT = '#9f2a1c'
 
 interface BlockGeom { x: number; y: number; w: number; h: number }
@@ -117,7 +117,7 @@ export function SchematicView({ view, onHover }: Props) {
         role="button" tabIndex={0} aria-label={title}
         onKeyDown={(e) => { if (e.key === 'Enter') select({ component: id }) }}
       >
-        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={sel ? '#dde9ef' : '#fff'} stroke={sel ? ACCENT : INK} strokeWidth={sel ? 2 : 1.2} />
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} fill={sel ? '#edf4fc' : '#fff'} stroke={sel ? ACCENT : INK} strokeWidth={sel ? 2 : 1.2} />
         <text x={b.x + 10} y={b.y + 19} style={{ fontFamily: 'var(--font-sans)', fontSize: 13, fontWeight: 600, fill: INK }}>{title}</text>
         {lines}
       </g>
@@ -163,7 +163,7 @@ export function SchematicView({ view, onHover }: Props) {
       {/* bus */}
       <g className="ws-clickable" data-testid="sch-bus" data-status={ev.bus.status} onClick={(e) => { e.stopPropagation(); select({ component: 'BUS' }) }}>
         <title>8-bit data bus</title>
-        <rect x={BUS_X - 7} y={30} width={14} height={618} fill={conflict ? '#f7e6e2' : ev.bus.status === 'driven' ? '#dde9ef' : '#fff'} stroke={conflict ? FAULT : selected?.component === 'BUS' ? ACCENT : INK} strokeWidth={selected?.component === 'BUS' ? 2 : 1.2} strokeDasharray={conflict ? '5 3' : undefined} />
+        <rect x={BUS_X - 7} y={30} width={14} height={618} fill={conflict ? '#f7e6e2' : ev.bus.status === 'driven' ? '#edf4fc' : '#fff'} stroke={conflict ? FAULT : selected?.component === 'BUS' ? ACCENT : INK} strokeWidth={selected?.component === 'BUS' ? 2 : 1.2} strokeDasharray={conflict ? '5 3' : undefined} />
         <text x={BUS_X - 14} y={22} textAnchor="end" style={{ fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 600, fill: INK }}>Data bus (8 bits)</text>
         <text x={BUS_X + 14} y={22} data-testid="sch-bus-value" style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 500, fill: conflict ? FAULT : INK }}>{busText}</text>
         <text x={BUS_X + 14 + busText.length * 8 + 8} y={22} style={{ fontFamily: 'var(--font-sans)', fontSize: 10.5, fill: '#5a626b' }}>{busSub}</text>
@@ -210,6 +210,7 @@ export function SchematicView({ view, onHover }: Props) {
 
       {/* bus lanes */}
       {lane('PC', 'CO', 20, 'toBus', 4)}
+      {lane('PC', 'J', 46, 'fromBus', 4)}
       {lane('MAR', 'MI', 32, 'fromBus', 4)}
       {lane('A', 'AO', 20, 'toBus', 8)}
       {lane('A', 'AI', 46, 'fromBus', 8)}
@@ -223,6 +224,7 @@ export function SchematicView({ view, onHover }: Props) {
 
       {/* control inputs that do not move bus data */}
       {pin('PC', 'CE', 0)}
+      {pin('ALU', 'SU', 3)}
       {ext && extra.map((s, i) => pin('ALU', s, 4 + i))}
     </g>
   )

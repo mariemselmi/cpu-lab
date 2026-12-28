@@ -1,4 +1,4 @@
-import { SIGNAL_INFO } from '../../cpu/controlUnit'
+import { labSignalInfo as SIGNAL_INFO } from '../../content/course'
 import { courseSignals } from '../../content/course'
 import { SIG } from '../../cpu/types'
 import { useView } from '../../hooks/useView'
@@ -50,11 +50,11 @@ export function ControlStrip() {
                   'mono flex h-[26px] min-w-[38px] items-center justify-center gap-1 rounded-sm border px-1.5 text-[12px]',
                   manual ? 'cursor-pointer' : 'cursor-default',
                   faulty ? 'border-fault bg-fault text-white'
-                    : active ? 'border-[#143f78] bg-sig text-white'
-                    : manual ? 'border-rule bg-white text-ink hover:bg-[#f0f2f1]' : 'border-rule-soft bg-transparent text-[#8a9198]',
+                    : active ? ({ 'bus-out': 'border-src bg-src text-white', 'bus-in': 'border-dst bg-dst text-white', control: 'border-ink-2 bg-ink-2 text-white' })[info.kind]
+                    : manual ? 'border-rule bg-white text-ink hover:bg-[#edf4fc]' : 'border-rule-soft bg-transparent text-[#8a9198]',
                 ].join(' ')}
               >
-                <span aria-hidden="true" className={`inline-block h-[7px] w-[7px] rounded-full border ${active ? 'border-white bg-[#bfe0ff]' : 'border-[#a3a9ae] bg-transparent'}`} />
+                <span aria-hidden="true" className={`inline-block h-[7px] w-[7px] rounded-full border ${active ? 'border-white bg-white' : 'border-[#a3a9ae] bg-transparent'}`} />
                 {s}
               </button>
             )

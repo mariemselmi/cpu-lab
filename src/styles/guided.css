@@ -1,0 +1,180 @@
+/*
+ * The look is that of a printed chip datasheet: white sheet, black rules, square
+ * corners, and a timing diagram. Colour is only used to say something:
+ * blue = you are here (pale) or click next (strong), orange = sends, green = stores.
+ */
+.lab-header {display:flex;align-items:stretch;gap:28px;flex:none;background:#fff;border-bottom:3px solid var(--color-ink);padding:0 20px;min-height:52px}
+.lab-header h1 {font-size:23px;font-weight:700;letter-spacing:-.4px;align-self:center}
+.lab-header nav>a,.lab-header summary {display:flex;align-items:center;height:100%;padding:0 13px;font-size:16px;color:var(--color-ink);text-decoration:none}
+.lab-header nav>a:hover,.lab-header summary:hover {background:var(--color-select)}
+.lab-header nav>a[aria-current],.lab-header summary[aria-current] {background:var(--color-go);font-weight:700}
+.lab-header>.link {font-size:16px;align-self:center}
+
+/* Simulator */
+.simulator {position:relative;display:flex;flex:1;min-width:0;min-height:0;overflow:hidden;background:#fff}
+#program-pane {width:clamp(322px,25vw,396px);overflow:auto;border-color:var(--color-ink)}
+.program-stack {gap:16px;padding:16px 18px}
+.program-stack h2 {font-size:17px;font-weight:700}
+.program-actions {display:flex;align-items:center;gap:14px}
+.program-actions .program-select {min-width:0;flex:1;height:38px;padding:0 8px;font-size:16px;font-weight:600;border:1.5px solid var(--color-ink)}
+.program-actions button {white-space:nowrap;font-size:15px}
+.program-stack textarea {font-size:15px}
+.program-stack [data-testid=code-editor] {flex:none;height:clamp(176px,27vh,310px)}
+.program-stack:has(.own) [data-testid=code-editor] {height:176px}
+.goal,.own {font-size:15px}
+.goal .field {border:0;border-bottom:2px solid var(--color-ink)}
+.goal .field:focus {background:var(--color-select)}
+.result {margin-top:10px;padding-top:8px;border-top:1.5px solid var(--color-ink);font-weight:700}
+
+.opcode-key {width:100%;text-align:left;font-size:15px}
+.opcode-key thead {border-bottom:1.5px solid var(--color-ink);font-size:14px}
+.opcode-key thead th {font-weight:600}
+.opcode-key th,.opcode-key td {padding:5px 6px}
+.opcode-key tbody tr {border-bottom:1px solid var(--color-rule-soft)}
+.opcode-key tbody th {font:600 15px var(--font-mono)}
+.opcode-key [aria-current] {background:var(--color-go)}
+.opcode-key .cmd {position:relative;cursor:help}
+.opcode-key .cmd:hover:not([aria-current]) {background:var(--color-select)}
+.cmd-tip {display:none;position:absolute;z-index:20;left:0;right:0;top:100%;padding:9px 11px;border:1.5px solid var(--color-ink);background:#fff;line-height:1.4;pointer-events:none}
+.cmd-tip i {display:block;margin-top:3px;font-style:normal;color:var(--color-ink-2)}
+.cmd[data-up] .cmd-tip {top:auto;bottom:100%}
+.cmd:hover .cmd-tip,.cmd:focus .cmd-tip {display:block}
+.opcode-key:hover .cmd:focus:not(:hover) .cmd-tip {display:none}
+
+/* Own programs and exercises */
+.own code,.effects code {font-family:var(--font-mono);font-weight:600}
+.plan {margin-top:4px;padding-left:20px;list-style:decimal}
+.plan li {padding:3px 0}
+.plan li>* {vertical-align:top}
+.plan span {display:inline-block;width:68%}
+.plan code {display:inline-block;width:32%;white-space:pre}
+.task-goal {margin:6px 0 10px;font-size:19px;line-height:1.35;font-weight:700}
+.own details {border-top:1px solid var(--color-rule-soft);padding:5px 0}
+.own summary {cursor:pointer}
+.own summary:hover {background:var(--color-select)}
+.own details code {display:block;padding:3px 0 2px 16px}
+.verdict {margin-top:8px;color:var(--color-fault);font-weight:600}
+.verdict.right {color:#0d6b37}
+.tests {width:100%;margin-top:12px;text-align:left}
+.tests thead {border-bottom:1.5px solid var(--color-ink);font-size:14px}
+.tests th {font-weight:600}
+.tests th,.tests td {padding:4px 6px 4px 0;vertical-align:top}
+.tests tbody {font-family:var(--font-mono)}
+.tests tbody tr {border-bottom:1px solid var(--color-rule-soft)}
+.tests [data-ok="1"] b {color:#0d6b37}
+.tests [data-ok="0"] b {color:var(--color-fault)}
+.effects {margin-top:4px}
+.effects li {display:flex;gap:12px;border-bottom:1px solid var(--color-rule-soft);padding:4px 0}
+.effects code {flex:0 0 66px}
+
+/* Controls, timing diagram, explanation, circuit */
+.sim-main {display:flex;flex:1;flex-direction:column;min-width:0;min-height:0;container-type:inline-size;padding:14px 20px 16px;overflow:auto}
+.sim-grid {display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto minmax(300px,1fr);gap:14px;flex:1;min-height:0}
+.view-line,.clock-bar {display:contents}
+.sim-main .view-line .seg {grid-area:1/2;align-self:center;border:0;gap:18px}
+.sim-main .view-line .seg button {height:34px;padding:0;border:0;border-bottom:3px solid transparent;font-size:15px}
+.sim-main .view-line .seg button:hover {border-color:var(--color-rule);background:none}
+.sim-main .view-line .seg button[aria-pressed=true] {background:none;color:inherit;font-weight:700;border-color:var(--color-ink)}
+.sim-main .clock-bar [role=toolbar] {grid-area:1/1;gap:8px}
+.sim-main [role=toolbar] .btn,.sim-main [role=toolbar] select {height:38px;min-width:0;padding-inline:12px}
+.sim-main [role=toolbar] select {border:1.5px solid var(--color-ink)}
+.state-strip {grid-area:2/1/3/3}
+.pending-code {font-size:18px}
+.phases,.state-list {display:grid}
+.phases {font-size:14px;margin-bottom:4px}
+.phases span {border-left:1.5px solid var(--color-ink);padding-left:10px;min-width:0}
+.phases span:last-child {border-right:1.5px solid var(--color-ink)}
+.state-list li {min-width:0;border-left:1px dashed var(--color-rule)}
+.state-list li:nth-child(4),.state-list li:first-child {border-left:1.5px solid var(--color-ink)}
+.state-list li:last-child {border-right:1.5px solid var(--color-ink)}
+.state-list button {display:flex;flex-direction:column;width:100%;height:100%;text-align:left;font-size:14px;padding-bottom:7px}
+.state-list button>:not(svg) {padding-inline:10px}
+.state-list button:enabled {cursor:pointer}
+.state-list li:not([aria-current]) button:enabled:hover {background:var(--color-select)}
+.state-list small {float:right;font:400 13px var(--font-mono);color:var(--color-ink-2)}
+.state-list strong {font-size:18px;line-height:1.3}
+.state-list [aria-current] button {background:var(--color-go)}
+.state-list [aria-current] small {color:inherit}
+.wave {width:100%;height:20px;margin-bottom:5px;overflow:visible}
+.wave path {fill:none;stroke:var(--color-rule);stroke-width:2;vector-effect:non-scaling-stroke}
+.state-list [data-past] .wave path,.state-list [aria-current] .wave path {stroke:var(--color-ink);stroke-width:2.5}
+.guide-bar {grid-area:3/1/4/3;display:flex;align-items:baseline;gap:4px 22px;font-size:17px;line-height:1.4}
+.guide-goal {flex:none;max-width:44%;order:2;margin-left:auto;font-size:16px;color:var(--color-ink-2)}
+.guide-goal b {color:var(--color-ink)}
+.machine-stage {position:relative;grid-area:5/1/6/3;min-width:0}
+.stage-handle {grid-area:4/1/5/3;display:flex;align-items:center;height:14px;margin-block:-7px;cursor:ns-resize;touch-action:none;background:linear-gradient(var(--color-rule),var(--color-rule)) center/100% 1px no-repeat}
+.stage-handle span {width:56px;height:8px;margin:auto;border:1.5px solid var(--color-ink);background:#fff}
+.stage-handle:hover span,.stage-handle:active span {background:var(--color-act);border-color:var(--color-act)}
+[data-strip] {grid-template-rows:auto auto auto auto minmax(200px,1fr)}
+[data-strip] .state-strip {display:flex;flex-direction:column;height:var(--strip);overflow:hidden}
+[data-strip] .state-list {flex:1 0 auto}
+[data-strip=closed] .state-strip {visibility:hidden;margin-bottom:-14px}
+.machine-canvas {position:absolute;inset:0}
+.skip-clock {position:fixed;left:10px;top:0;z-index:50;transform:translateY(-120%);padding:10px;background:#fff}
+.skip-clock:focus {transform:none}
+
+/* Pages to read */
+.sheet {max-width:1000px;margin:auto}
+.sheet h1,.notes h1 {font-size:34px;font-weight:700;letter-spacing:-.6px;line-height:1.15}
+.sheet h2 {margin-top:38px;font-size:22px;font-weight:700}
+.lead {margin-top:4px;font-size:17px}
+.problems {width:100%;margin-top:22px;text-align:left;font-size:15px}
+.problems thead th {white-space:nowrap}
+.problems thead {border-bottom:3px solid var(--color-ink)}
+.problems th {font-weight:600}
+.problems th,.problems td {padding:9px 14px 9px 0;vertical-align:top}
+.problems th:first-child,.problems td:first-child {padding-left:8px;width:44px}
+.problems td:last-child {text-align:right;padding-right:8px;white-space:nowrap}
+.problems .needs th {padding:20px 0 5px 8px;font-size:17px;font-weight:700;border-bottom:1.5px solid var(--color-ink)}
+.problem {border-bottom:1px solid var(--color-rule-soft);cursor:pointer}
+.problem:hover {background:var(--color-select)}
+.problem b {display:block;font-size:17px}
+.problem td.mono span {display:block;white-space:nowrap}
+.display-value {font-weight:600;white-space:nowrap}
+.part-index {display:flex;gap:8px 18px;flex-wrap:wrap;margin:18px 0}
+.part-index button {font-size:15px}
+
+@media (max-height:810px) {
+ .lab-header {min-height:42px}
+ .sim-main {padding:9px 14px}
+ .sim-grid {gap:8px}
+ .wave {height:14px;margin-bottom:3px}
+ .state-list button {padding-bottom:3px}
+ .state-list strong {font-size:16px}
+ .guide-bar {font-size:16px}
+ .guide-goal {font-size:15px}
+ .program-stack {gap:10px;padding:10px 14px}
+ .program-stack [data-testid=code-editor] {height:166px}
+ .opcode-key th,.opcode-key td {padding:3px 4px}
+}
+@container (max-width:1020px) {
+ .sim-main .view-line .seg {gap:12px}
+ .sim-main .view-line .seg button {font-size:14px}
+ .sim-main [role=toolbar] .kbd {display:none}
+ .sim-main [role=toolbar] .btn {padding-inline:9px;font-size:14px}
+ .state-list strong {font-size:15px}
+ .state-list button {font-size:13px}
+ .state-list button>:not(svg) {padding-inline:7px}
+ .state-list small {font-size:12px}
+}
+@container (max-width:825px) {
+ .state-list small {display:none}
+ .sim-grid {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(300px,1fr) auto}
+ .sim-main .view-line .seg {grid-area:6/1;justify-self:start}
+ .state-strip,.guide-bar,.stage-handle,.machine-stage {grid-column:1}
+ .guide-bar {flex-direction:column}
+ .guide-goal {order:0;margin:0;max-width:none}
+}
+@media(max-width:1023px) {
+ .simulator {display:block;overflow:auto}
+ #program-pane {width:100%}
+ .program-stack {max-width:620px;min-height:0}
+ .sim-main {padding:12px}
+ .lab-header {gap:4px 12px;padding:6px 10px 0;flex-wrap:wrap}
+ .lab-header nav {order:3;width:100%;justify-content:space-between}
+ .lab-header nav>a,.lab-header summary {padding:6px;font-size:14px}
+}
+@media(max-width:620px) {
+ .problems th:nth-child(3),.problems td:nth-child(3),.problems th:nth-child(4),.problems td:nth-child(4) {display:none}
+ .phases {font-size:12.5px}
+}

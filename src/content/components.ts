@@ -32,9 +32,10 @@ export const COMPONENT_INFO: Record<ComponentId, ComponentInfo> = {
     why: 'Instructions are executed in sequence; the counter supplies successive addresses.',
     signals: [
       { name: 'CO', role: 'Counter out: drive bus bits 3..0 with the count.' },
+      { name: 'J', role: 'Load the jump target from the low four bus bits.' },
       { name: 'CE', role: 'Counter enable: increment at the clock edge.' },
     ],
-    connections: ['Bus bits 3..0 (output only).'],
+    connections: ['Bus bits 3..0 (bidirectional).'],
     participation: 'State 000 puts the counter on the bus (CO) for the MAR. State 010 increments it (CE). Both are the same for every command.',
     related: ['MAR', 'IR', 'BUS'],
   },
@@ -45,7 +46,7 @@ export const COMPONENT_INFO: Record<ComponentId, ComponentInfo> = {
     why: 'RAM needs a stable address for the whole time a cell is read or written, while the bus is busy carrying the data. The MAR holds the address so the bus is free.',
     signals: [{ name: 'MI', role: 'Memory address in: capture bus bits 3..0 at the clock edge.' }],
     connections: ['Bus bits 3..0 (input only).', 'Direct: four outputs to the RAM address inputs.'],
-    participation: 'State 000 loads it from the program counter. LDA and ADD load it again in state 011, from the instruction register.',
+    participation: 'State 000 loads it from the program counter. LDA, ADD, SUB and STA load it again in state 011, from the instruction register.',
     related: ['RAM', 'PC', 'IR'],
   },
   RAM: {
@@ -58,7 +59,7 @@ export const COMPONENT_INFO: Record<ComponentId, ComponentInfo> = {
       { name: 'RI', role: 'RAM in: write the bus value into the selected cell at the clock edge.' },
     ],
     connections: ['Bus bits 7..0 (bidirectional).', 'Direct: address inputs from the MAR.'],
-    participation: 'State 001 reads the command (RO). LDA and ADD read their number in state 100 (RO). No command of the course writes to memory, so RI stays 0.',
+    participation: 'State 001 reads the command (RO). LDA, ADD and SUB read their number in state 100 (RO). STA writes A to the selected address using AO and RI.',
     related: ['MAR', 'IR', 'BUS'],
   },
   IR: {
@@ -71,7 +72,7 @@ export const COMPONENT_INFO: Record<ComponentId, ComponentInfo> = {
       { name: 'IO', role: 'Instruction register out: drive bus bits 3..0 with the operand field.' },
     ],
     connections: ['Bus bits 7..0 in; bits 3..0 out.', 'Direct: opcode (bits 7..4) to the microcode ROM address inputs.'],
-    participation: 'Loaded in state 001. Its opcode tells the control unit which command it is. LDA and ADD put its address on the bus in state 011 (IO, MI).',
+    participation: 'Loaded in state 001. Its opcode tells the control unit which command it is. IO sends the operand to MAR, A (LDI) or PC (JMP).',
     related: ['CONTROL', 'RAM', 'MAR'],
   },
   A: {
@@ -94,15 +95,16 @@ export const COMPONENT_INFO: Record<ComponentId, ComponentInfo> = {
     why: 'The ALU needs both operands at once, but only one value can be on the bus. B holds the memory operand while the result travels over the bus into A.',
     signals: [{ name: 'BI', role: 'B in: capture the bus at the clock edge.' }],
     connections: ['Bus bits 7..0 (input only).', 'Direct: all eight outputs to the ALU second operand.'],
-    participation: 'ADD loads it from memory in state 100 (RO, BI). The lecture also lists an output signal, BO, but no command uses it: only the ALU reads B.',
+    participation: 'ADD and SUB load it from memory in state 100 (RO, BI). The lecture also lists an output signal, BO, but no command uses it: only the ALU reads B.',
     related: ['ALU', 'A'],
   },
   ALU: {
     id: 'ALU', name: 'Arithmetic logic unit',
     chips: '74LS283 4-bit adder ×2, 74LS86 quad XOR ×2, 74LS245 bus transceiver',
-    what: 'Combinational logic that continuously adds A and B.',
+    what: 'Combinational logic for A + B or A − B, selected by SU.',
     why: 'It is the only place where new values are computed. Everything else in the datapath only stores or moves data.',
     signals: [
+      { name: 'SU', role: 'Select subtraction instead of addition.' },
       { name: 'EO', role: 'ALU out: drive the bus with the result.' },
       { name: 'X2', role: 'Extended mode: function-select bit.' },
       { name: 'X1', role: 'Extended mode: function-select bit.' },

@@ -5,6 +5,7 @@ const PAD = 8
 
 interface Props {
   source: string
+  readOnly?: boolean
   onChange: (source: string) => void
   onSubmit: () => void
   /** Memory address of each 1-based line that produces a byte. */
@@ -39,17 +40,17 @@ export function CodeEditor(props: Props) {
   }, [activeLine, inputRef])
 
   const mark = (n: number) =>
-    errorLines.has(n) ? 'bg-fault-bg' : n === activeLine ? 'bg-[#cfe3ec]' : n === dataLine ? 'bg-[#f8e6dd]' : ''
+    errorLines.has(n) ? 'bg-fault-bg' : n === activeLine ? 'bg-go' : n === dataLine ? 'bg-[#fbe0d5]' : ''
 
   return (
-    <div className="flex w-full overflow-hidden rounded-md border border-rule bg-white focus-within:border-accent">
-      <div className="w-9 flex-none overflow-hidden border-r border-rule-soft bg-[#f3f5f7]" aria-hidden="true">
+    <div className="flex w-full overflow-hidden border-[1.5px] border-ink bg-white">
+      <div className="w-9 flex-none overflow-hidden border-r border-rule" aria-hidden="true">
         <div ref={gutter} style={{ paddingTop: PAD }}>
           {lines.map((_, i) => {
             const n = i + 1
             return (
               <div key={n} className={`mono pr-2 text-right text-[13px] ${mark(n)} ${errorLines.has(n) ? 'font-medium text-fault' : n === activeLine ? 'font-medium text-ink' : 'text-ink-2'}`} style={{ height: LINE, lineHeight: `${LINE}px` }}>
-                {errorLines.has(n) ? '!' : n === activeLine ? '▶' : addresses.get(n) ?? ''}
+                {errorLines.has(n) ? '!' : addresses.get(n) ?? ''}
               </div>
             )
           })}
@@ -63,7 +64,7 @@ export function CodeEditor(props: Props) {
           ))}
         </div>
         <textarea
-          ref={inputRef} value={source} spellCheck={false} wrap="off" aria-label="Your program, one command per line" data-testid="asm-source"
+          ref={inputRef} readOnly={props.readOnly} value={source} spellCheck={false} wrap="off" aria-label="Your program, one command per line" data-testid="asm-source"
           className="mono absolute inset-0 h-full w-full resize-none whitespace-pre bg-transparent px-2 text-[13px] outline-none"
           style={{ lineHeight: `${LINE}px`, paddingTop: PAD, paddingBottom: PAD }}
           onScroll={syncScroll}

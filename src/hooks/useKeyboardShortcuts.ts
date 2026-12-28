@@ -29,14 +29,15 @@ export function useKeyboardShortcuts(enabled: boolean): void {
       const lab = useLab.getState()
       const key = e.key.toLowerCase()
       if (lab.layout === 'guided') {
-        // Single edges, manual control and the breadboard exist only on the advanced bench.
-        if (key === 'e' || key === 'm' || key === 'v') return
+        if (key === 'e' || (key === 'c' && (lab.transfer || lab.running || lab.cpu.clk))) return
+        if (lab.inspectIndex !== null && key !== 'escape') return
+        if (key === 'm' || key === 'v') return
         // An exercise with signal switches: only the clock pulse applies.
         if (lab.controlMode === 'manual' && key !== 'c' && key !== 'escape') return
         // Restarting loads the program again, because running it may have changed its data.
         if (key === 'r') { lab.assembleAndLoad(); return }
         // The program on screen is not the one in memory yet: load it first.
-        if (lab.source !== lab.loadedSource && [' ', 'c', 'i'].includes(key)) return
+        if (lab.source !== lab.loadedSource && [' ', 'c', 'i', 'e'].includes(key)) return
       }
       switch (key) {
         case ' ':

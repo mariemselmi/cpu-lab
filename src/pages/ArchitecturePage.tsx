@@ -23,7 +23,9 @@ export function ArchitecturePage({ anchor }: { anchor: string | null }) {
 
   return (
     <article className="notes" style={{ maxWidth: 1040 }}>
-      <h1>Architecture</h1>
+      <h1>Parts of the CPU</h1>
+      <nav className="part-index" aria-label="Component index">{ORDER.map(id =>
+        <button className="link" key={id} onClick={() => document.getElementById('component-' + id)?.scrollIntoView()}>{COMPONENT_INFO[id].name}</button>)}</nav>
       <p>
         The computer is a single-bus, accumulator-based machine with a 4-bit address space and an 8-bit data path.
         All transfers between modules go over one shared bus, one transfer per clock cycle; the exceptions are the

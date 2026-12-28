@@ -5,12 +5,12 @@
  * machine view (CPU state + evaluation) passed in; nothing here is animated
  * from a script.
  */
-import { courseSignals, programEnded, stateBits } from '../../content/course'
+import { courseSignals, labSignalInfo as SIGNAL_INFO, programEnded, stateBits } from '../../content/course'
 import { toBinSpaced, toHex } from '../../cpu/registers'
 import { SIG, type ComponentId, type SignalName } from '../../cpu/types'
 import { useLab, type MachineView } from '../../stores/labStore'
 import {
-  BB, BUS_BOTTOM, BUS_LINKS, BUS_TOP, COMPONENT_NAMES, COMPONENT_SIGNALS, MODULES, WIRE_COLORS,
+  BB, BUS_BOTTOM, BUS_LINKS, BUS_TOP, COMPONENT_NAMES, COMPONENT_SIGNALS, MODULES, WIRE_COLORS, signalColor,
   busX, involvedModules, linkState, wireY, type ModuleGeom, type ModuleId,
 } from './layout'
 import { TransferLayer } from './TransferLayer'
@@ -171,7 +171,7 @@ export function BreadboardView({ view, onHover }: Props) {
                 onClick={(e) => { e.stopPropagation(); select({ component: 'RAM', address: i }) }}
               >
                 <title>{`RAM[${i}] = ${toBinSpaced(v)} (${v})${sel ? ' — selected by MAR' : ''}`}</title>
-                <rect x={12 + i * 25.4} y={118} width={24.4} height={20} fill={sel ? '#f6e7a8' : picked ? '#dde9ef' : '#fff'} stroke={sel ? '#20252b' : '#c4c8cb'} strokeWidth={sel ? 1.6 : 0.8} />
+                <rect x={12 + i * 25.4} y={118} width={24.4} height={20} fill={sel ? '#cfe2f7' : picked ? '#edf4fc' : '#fff'} stroke={sel ? '#20252b' : '#c4c8cb'} strokeWidth={sel ? 1.6 : 0.8} />
                 <text x={24.2 + i * 25.4} y={132} textAnchor="middle" className="ws-mono-sm" style={{ fill: v ? '#20252b' : '#9aa1a7' }}>{toHex(v)}</text>
                 <text x={24.2 + i * 25.4} y={114} textAnchor="middle" className="ws-mono-sm" style={{ fontSize: 8.5 }}>{i}</text>
               </g>
@@ -226,8 +226,8 @@ export function BreadboardView({ view, onHover }: Props) {
               key={s} className={interactive ? 'ws-clickable' : undefined} data-testid={`ctl-led-${s}`} data-active={active(s) ? '1' : '0'}
               onClick={(e) => { if (interactive) { e.stopPropagation(); toggleSignal(s) } }}
             >
-              <Led cx={26 + i * ctlPitch} cy={132} r={5} color="blue" on={active(s)} title={`${s} is ${active(s) ? 'asserted' : 'not asserted'}`} />
-              <text x={26 + i * ctlPitch} y={150} textAnchor="middle" className="ws-mono-sm" style={active(s) ? { fill: '#143f78', fontWeight: 500 } : undefined}>{s}</text>
+              <Led cx={26 + i * ctlPitch} cy={132} r={5} color={({ 'bus-out': 'orange', 'bus-in': 'green', control: 'grey' } as const)[SIGNAL_INFO[s].kind]} on={active(s)} title={`${s} is ${active(s) ? 'asserted' : 'not asserted'}`} />
+              <text x={26 + i * ctlPitch} y={150} textAnchor="middle" className="ws-mono-sm" style={active(s) ? { fill: signalColor(s), fontWeight: 500 } : undefined}>{s}</text>
             </g>
           ))}
         </g>
@@ -242,7 +242,7 @@ export function BreadboardView({ view, onHover }: Props) {
           {(['unsigned', 'signed', 'hex'] as const).map((m, i) => (
             <g key={m} className="ws-clickable" onClick={(e) => { e.stopPropagation(); setDisplayMode(m) }} data-testid={`display-mode-${m}`}>
               <title>{`Display mode: ${m}`}</title>
-              <rect x={300 + i * 43} y={98} width={42} height={16} fill={displayMode === m ? '#245b75' : '#fff'} stroke="#a3a9ae" strokeWidth={0.8} />
+              <rect x={300 + i * 43} y={98} width={42} height={16} fill={displayMode === m ? '#15171a' : '#fff'} stroke="#a3a9ae" strokeWidth={0.8} />
               <text x={321 + i * 43} y={109.5} textAnchor="middle" className="ws-sub" style={{ fill: displayMode === m ? '#fff' : '#5a626b', fontSize: 9.5 }}>{m}</text>
             </g>
           ))}
@@ -283,7 +283,7 @@ function Bus(props: { view: MachineView; onHover: Props['onHover']; selected: bo
         <line x1={x} y1={BUS_TOP} x2={x} y2={BUS_BOTTOM} stroke={stroke} strokeWidth={width} strokeDasharray={dash} data-testid={`bus-line-${bit}`} />
         <Led cx={x} cy={34} r={5} color="red" on={on} title={`Bus bit ${bit}: ${label}`} testId={`led-BUS-bit${bit}`} />
         <text x={x} y={21} textAnchor="middle" className="ws-mono-sm">{bit}</text>
-        {props.selectedBit === bit && <rect x={x - 7} y={13} width={14} height={28} fill="none" stroke="#245b75" strokeWidth={1.5} rx={2} />}
+        {props.selectedBit === bit && <rect x={x - 7} y={13} width={14} height={28} fill="none" stroke="#15171a" strokeWidth={1.5} rx={2} />}
       </g>,
     )
   }
@@ -301,7 +301,7 @@ function Bus(props: { view: MachineView; onHover: Props['onHover']; selected: bo
       <text x={546} y={9} textAnchor="middle" className="ws-sub">Data bus</text>
       {lines}
       <g className="ws-clickable" onClick={(e) => { e.stopPropagation(); props.onSelect() }}>
-        <rect x={472} y={746} width={148} height={37} rx={2} fill={bad ? '#f7e6e2' : '#fff'} stroke={props.selected ? '#245b75' : bad ? '#9f2a1c' : '#a3a9ae'} strokeWidth={props.selected ? 2 : 1} />
+        <rect x={472} y={746} width={148} height={37} rx={2} fill={bad ? '#f7e6e2' : '#fff'} stroke={props.selected ? '#15171a' : bad ? '#9f2a1c' : '#a3a9ae'} strokeWidth={props.selected ? 2 : 1} />
         <text x={546} y={762} textAnchor="middle" className="ws-mono" style={{ fontWeight: 500, fill: bad ? '#9f2a1c' : '#20252b' }} data-testid="bb-bus-value">{text}</text>
         <text x={546} y={776} textAnchor="middle" className="ws-sub" style={{ fontSize: 10 }} data-testid="bb-bus-source">{sub}</text>
       </g>
@@ -417,14 +417,15 @@ function ControlLines({ ev, available }: { ev: MachineView['ev']; available: Set
     const sigs = COMPONENT_SIGNALS[id].filter((s) => available.has(s))
     const on = sigs.some((s) => ev.word & SIG[s])
     const y = m.y + m.h - (m.h > 130 ? 17 : 19)
+    const color = on ? signalColor(sigs.filter((s) => ev.word & SIG[s]).sort((a, b) => Number(SIGNAL_INFO[a].kind === 'control') - Number(SIGNAL_INFO[b].kind === 'control'))[0]) : WIRE_COLORS.control
     const names = sigs.filter((s) => ev.word & SIG[s]).join(' ')
     if (id === 'ALU') {
-      return <path key={id} d={`M ${rightX} ${m.y - 7} H ${m.x + 200} V ${m.y}`} fill="none" stroke={on ? WIRE_COLORS.controlActive : WIRE_COLORS.control} strokeWidth={on ? 2 : 1.1} strokeDasharray={on ? undefined : '3 3'}><title>{`Control lines to ALU${names ? `: ${names} asserted` : ''}`}</title></path>
+      return <path key={id} d={`M ${rightX} ${m.y - 7} H ${m.x + 200} V ${m.y}`} fill="none" stroke={color} strokeWidth={on ? 2 : 1.1} strokeDasharray={on ? undefined : '3 3'}><title>{`Control lines to ALU${names ? `: ${names} asserted` : ''}`}</title></path>
     }
     const x1 = m.side === 'L' ? leftX : rightX
     const x2 = m.side === 'L' ? m.x : m.x + m.w
     return (
-      <line key={id} x1={x1} y1={y} x2={x2} y2={y} stroke={on ? WIRE_COLORS.controlActive : WIRE_COLORS.control} strokeWidth={on ? 2 : 1.1} strokeDasharray={on ? undefined : '3 3'}>
+      <line key={id} x1={x1} y1={y} x2={x2} y2={y} stroke={color} strokeWidth={on ? 2 : 1.1} strokeDasharray={on ? undefined : '3 3'}>
         <title>{`Control lines to ${COMPONENT_NAMES[id]}${names ? `: ${names} asserted` : ''}`}</title>
       </line>
     )

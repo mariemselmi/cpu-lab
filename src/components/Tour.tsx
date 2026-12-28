@@ -14,23 +14,23 @@ const STEPS: TourStep[] = [
   {
     target: 'program-chooser',
     title: 'Choose a program',
-    body: 'Click one, then change its numbers if you like. Or start your own.',
+    body: 'Pick an example or select Write my own.',
   },
   {
     target: 'code-editor',
     title: 'Read or change the code',
-    body: 'The numbers on the left are memory addresses. Mistakes are marked as you type.',
+    body: 'The numbers on the left are memory addresses. The blue line is the command being carried out.',
   },
   {
     target: 'btn-primary',
     title: 'Run one clock cycle',
-    body: 'Green is always the next thing to click. The title says what this cycle is for. Press Next cycle and watch the value travel from orange (sends) to blue (stores).',
+    body: 'The orange part sends a value. The green part stores it. Press Next cycle to watch it move.',
     advanceOnStep: true,
   },
   {
     target: 'cycle-track',
     title: 'Follow the states',
-    body: 'States a, b and c fetch a command. The others carry it out: two for LDA, three for ADD, one for OUT. Click a finished state to see it again.',
+    body: 'The first three cycles fetch the command. The others carry it out. Click any cycle to preview it.',
   },
 ]
 
@@ -114,7 +114,7 @@ export function Tour() {
     <div className="pointer-events-none fixed inset-0 z-50" data-testid="tour" data-step={step}>
       {box ? (
         <div
-          className="absolute rounded-md ring-2 ring-accent transition-all duration-200"
+          className="absolute ring-2 ring-act transition-all duration-200"
           style={{ top: box.top, left: box.left, width: box.width, height: box.height, boxShadow: '0 0 0 9999px rgba(20, 26, 32, 0.45)' }}
         />
       ) : (
@@ -122,7 +122,7 @@ export function Tour() {
       )}
       <div
         ref={cardRef} role="dialog" aria-modal="false" aria-labelledby="tour-title"
-        className="pointer-events-auto absolute rounded-md border border-rule bg-panel p-4 shadow-xl"
+        className="pointer-events-auto absolute border-[1.5px] border-ink bg-white p-4"
         style={{ top: pos.top, left: pos.left, width: CARD_W }}
       >
         <p className="text-[12px] font-medium text-ink-2">Step {step + 1} of {STEPS.length}</p>

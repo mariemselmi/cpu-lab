@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 export type Route = 'laboratory' | 'breadboard' | 'bench' | 'architecture' | 'instructions' | 'exercises'
 
 export const ROUTES: { id: Route; label: string }[] = [
-  { id: 'laboratory', label: 'Diagram' },
+  { id: 'laboratory', label: 'Simulator' },
   { id: 'breadboard', label: 'Breadboard' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'instructions', label: 'Reference' },

@@ -14,7 +14,7 @@ import {
   FETCH_T0, FETCH_T1, cloneConfig, uniformProgram,
 } from '../cpu/microcode'
 import {
-  DEFAULT_PROGRAM, PROGRAMS, assemble, courseCompatConfig, courseExtendedConfig, programEnded, withoutHalt,
+  DEFAULT_PROGRAM, LAB_INSTRUCTIONS, PROGRAMS, assemble, courseCompatConfig, courseExtendedConfig, programEnded, withoutHalt,
 } from '../content/course'
 import { cloneState, createState, resetState } from '../cpu/registers'
 import {
@@ -108,7 +108,7 @@ const stepCountLimit = 16
 
 const EXT_STORAGE_KEY = 'cpu-lab:extended-config:v2'
 
-const COMPAT_CONFIG = courseCompatConfig()
+const COMPAT_CONFIG = courseCompatConfig(LAB_INSTRUCTIONS)
 
 const emptyStats = (): Stats => ({ executed: {}, jumpsTaken: {}, faultsSeen: {}, manualEdges: 0, autoEdges: 0 })
 
@@ -439,7 +439,10 @@ export const useLab = create<LabState>()((set, get) => {
     },
 
     halfStep: () => {
+      // A queued animated pulse already owns the next edge. Finish it only.
+      const pending = pendingRise !== null || pendingFall !== null
       flush(); stop()
+      if (pending) return
       if (ended()) return
       if (get().cpu.clk === 0) doRising()
       else doFalling()

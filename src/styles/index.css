@@ -1,32 +1,38 @@
 @import "tailwindcss";
+@import "./guided.css";
 
 /* Laptop screens with little height: the diagram gets the room. */
 @custom-variant short (@media (max-height: 800px));
 
 @theme {
-  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* Atkinson Hyperlegible: made so that 0 and O, 1 and l cannot be confused. */
+  --font-sans: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
 
-  --color-paper: #f5f5f2;
-  --color-bench: #ecede9;
-  --color-panel: #fbfbf9;
-  --color-ink: #20252b;
-  --color-ink-2: #5a626b;
-  --color-rule: #b9bec2;
-  --color-rule-soft: #d9dcda;
-  --color-accent: #245b75;
-  --color-accent-dark: #1b4558;
-  --color-select: #dde9ef;
-  --color-fault: #9f2a1c;
-  --color-fault-bg: #f7e6e2;
-  --color-note-bg: #eef2e6;
-  /* Green means one thing: click this next. */
-  --color-go: #1a7f43;
-  --color-go-dark: #115c2f;
-  --color-go-bg: #e6f4ea;
-  --color-sig: #1e5aa8;
-  --color-src: #b9451c;
-  --color-dst: #1d62a1;
+  /* A printed sheet: corners are square. */
+  --radius-sm: 0; --radius-md: 0; --radius-lg: 0; --radius-xl: 0; --radius: 0;
+
+  --color-paper: #ffffff;
+  --color-bench: #eceeef;
+  --color-panel: #ffffff;
+  --color-ink: #15171a;
+  --color-ink-2: #4a5057;
+  --color-rule: #8f969c;
+  --color-rule-soft: #d3d7da;
+  --color-accent: #15171a;
+  --color-accent-dark: #15171a;
+  --color-select: #edf4fc;
+  --color-fault: #b01a1a;
+  --color-fault-bg: #fbe4e1;
+  --color-note-bg: #eceeef;
+  /* Blue means one thing: pale, you are here; strong, click this next. */
+  --color-act: #1b5fae;
+  --color-go: #cfe2f7;
+  --color-go-dark: #15171a;
+  --color-go-bg: #edf4fc;
+  --color-sig: #1450b0;
+  --color-src: #c6370a;
+  --color-dst: #14713f;
 }
 
 html, body, #root {
@@ -38,7 +44,7 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
@@ -64,29 +70,24 @@ body {
   gap: 6px;
   height: 28px;
   padding: 0 10px;
-  border: 1px solid var(--color-rule);
-  border-radius: 3px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
   background: #fff;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   cursor: pointer;
 }
-.btn:hover:not(:disabled) { background: #f0f2f1; border-color: #8f979d; }
+.btn:hover:not(:disabled) { background: var(--color-select); }
 .btn:active:not(:disabled) { background: #e4e7e6; }
-.btn:disabled { color: #9aa1a7; cursor: not-allowed; background: #f4f4f2; }
-.btn-primary { background: var(--color-go); border-color: var(--color-go-dark); color: #fff; }
-.btn-primary:hover:not(:disabled) { background: var(--color-go-dark); border-color: var(--color-go-dark); }
-.btn-primary:active:not(:disabled) { background: #0d4a25; }
-.btn-primary:disabled { background: #e3e7e4; border-color: #d3d9d5; color: #6d7671; }
-.btn-primary:disabled .kbd { border-color: #c3cac6; color: #6d7671; }
-.btn-play { min-width: 104px; justify-content: center; border: 2px solid var(--color-go); color: var(--color-go-dark); }
-.btn-play:hover:not(:disabled) { background: var(--color-go-bg); border-color: var(--color-go-dark); }
-.btn-play:disabled { border-color: var(--color-rule-soft); }
+.btn:disabled { color: #6c7379; border-color: var(--color-rule-soft); cursor: not-allowed; background: #fff; }
+.btn-primary:not(:disabled) { background: var(--color-act); border-color: var(--color-act); color: #fff; }
+.btn-primary { font-weight: 700; }
+.btn-primary:hover:not(:disabled) { background: #154c8c; }
+.btn-primary:active:not(:disabled) { background: #103d72; }
+.btn-play { min-width: 96px; justify-content: center; }
 
-/* Step number beside a heading. */
-.badge { display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-accent); color: #fff; font-size: 13px; }
 .btn-sm { height: 24px; padding: 0 8px; font-size: 12.5px; }
-.btn-lg { height: 38px; padding: 0 16px; font-size: 15px; font-weight: 500; border-radius: 4px; }
+.btn-lg { height: 38px; padding: 0 16px; font-size: 15px; font-weight: 600; border-radius: 0; }
 
 .btn-quiet { font-size: 14px; font-weight: 400; padding: 0 12px; }
 
@@ -95,45 +96,27 @@ body {
   color: var(--color-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
-  text-decoration-color: #9fbccb;
+  text-decoration-color: var(--color-rule);
   cursor: pointer;
 }
 .link:hover { text-decoration-color: currentColor; }
 
 /* ---------- simple page ---------- */
 
-.learn { background: #eef1f3; }
 .flow-part { cursor: pointer; }
 .flow-part:focus { outline: none; }
 .flow-box { transition: fill 180ms, stroke 180ms; }
-.flow-part:hover > .flow-box { stroke: var(--color-accent); }
-.flow-part:focus-visible > .flow-box { stroke: var(--color-accent); stroke-width: 4; }
+.flow-part:hover > .flow-box { stroke-width: 3; }
+.flow-part:focus-visible > .flow-box { stroke-width: 5; }
+.weight { opacity: 0; transition: opacity 120ms; }
+.flow-part:hover .weight, .flow-part:focus-visible .weight { opacity: 1; }
 
-/* The one button to press next, before the first cycle: a slow pulse to draw the eye. */
-.btn-attn { animation: attn 1.8s ease-out infinite; }
-@keyframes attn {
-  0% { box-shadow: 0 0 0 0 rgba(26, 127, 67, 0.55); }
-  70% { box-shadow: 0 0 0 10px rgba(26, 127, 67, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(26, 127, 67, 0); }
-}
-
-.kbd {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  line-height: 1;
-  padding: 2px 4px;
-  border: 1px solid var(--color-rule);
-  border-bottom-width: 2px;
-  border-radius: 3px;
-  background: #fff;
-  color: var(--color-ink-2);
-}
-.btn-primary .kbd { background: transparent; border-color: rgba(255, 255, 255, 0.45); color: #e6eef2; }
+.kbd { font: 400 12px/1 var(--font-mono); padding: 2px 4px; border: 1px solid currentColor; }
 
 .seg {
   display: inline-flex;
   border: 1px solid var(--color-rule);
-  border-radius: 3px;
+  border-radius: 0;
   overflow: hidden;
   background: #fff;
 }
@@ -147,14 +130,14 @@ body {
   cursor: pointer;
 }
 .seg > button:last-child { border-right: 0; }
-.seg > button[aria-pressed="true"] { background: var(--color-accent); color: #fff; }
-.seg > button:hover:not([aria-pressed="true"]) { background: #f0f2f1; }
+.seg > button[aria-pressed="true"] { background: var(--color-ink); color: #fff; }
+.seg > button:hover:not([aria-pressed="true"]) { background: var(--color-select); }
 
 .field {
   height: 26px;
   padding: 0 6px;
   border: 1px solid var(--color-rule);
-  border-radius: 3px;
+  border-radius: 0;
   background: #fff;
   font: inherit;
   font-size: 13px;
@@ -180,7 +163,7 @@ body {
 .tbl { border-collapse: collapse; width: 100%; font-size: 13px; }
 .tbl th {
   text-align: left;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 12px;
   color: var(--color-ink-2);
   padding: 3px 6px;
@@ -200,7 +183,7 @@ body {
 .notes ul, .notes ol { margin: 8px 0; padding-left: 22px; }
 .notes li { margin: 3px 0; }
 .notes code, .notes .mono { font-family: var(--font-mono); font-size: 0.9em; }
-.notes code { background: #e9ebe7; padding: 1px 4px; border-radius: 2px; }
+.notes code { background: var(--color-bench); padding: 1px 4px; border-radius: 0; }
 .notes table { border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
 .notes th { text-align: left; font-weight: 600; border-bottom: 1.5px solid var(--color-ink); padding: 4px 12px 4px 0; }
 .notes td { border-bottom: 1px solid var(--color-rule-soft); padding: 4px 12px 4px 0; vertical-align: top; }
@@ -212,12 +195,12 @@ a { color: var(--color-accent); }
 
 /* ---------- workspace SVG text ---------- */
 
-.ws-title { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: #20252b; }
+.ws-title { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: #15171a; }
 .ws-sub { font-family: var(--font-sans); font-size: 11.5px; fill: #5a626b; }
 .ws-mono { font-family: var(--font-mono); font-size: 13px; fill: #20252b; }
 .ws-mono-sm { font-family: var(--font-mono); font-size: 11px; fill: #5a626b; }
 .ws-chip { font-family: var(--font-mono); font-size: 8.5px; fill: #cfd3d7; }
-.ws-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; }
+.ws-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; }
 .ws-clickable { cursor: pointer; }
 svg text { user-select: none; }
 

@@ -29,35 +29,33 @@ Open http://localhost:5183.
 
 ## Using the laboratory
 
-Two pages show the same machine, with the same program, clock cycles and controls: **Diagram** (the first page), a simplified data path, and **Breadboard**, the layout of Ben Eater's video series. Both are read in three steps:
+**Simulator** opens with the lecture example ready. **Next cycle** (C) advances one microstep. Orange marks the driver and green marks the receiver. Drag the line above the circuit to resize it. The strip above the circuit shows the instruction, state, signals and transfer. Select a completed state or a History row to review it. **Breadboard** shares the same machine.
 
-1. **Program.** Click a ready-made program, or *My own program*.
-2. **Code.** The editor checks every line as you type and shows the memory address of each one. *Commands* lists the instruction set; click a command to insert it. Changed text must be loaded with **Load program** (`Ctrl+Enter`). Your version of each program is kept in the browser, and *Restore original* restores a ready-made one. To test an answer, enter the *Expected result* and press **Check**: the program runs on a separate copy of the machine. *Save* / *Open* exchange programs.
-3. **Run.** **Next cycle** (`C`) carries out one clock cycle, **Play** (`Space`) runs at the chosen speed (*Slow* stops before and after every move, long enough to read it), the `I` key completes the instruction, *Back one* (`B`) undoes a cycle and *Restart* (`R`) begins again.
+**Program panel**: a ready-made example, a challenge, or your own idea. The circuit follows the code as it is typed. *What your program does* lists the effect of every command, and warns about empty addresses or a missing OUT. A challenge is tested with several sets of numbers (`src/content/tasks.ts`). Above the circuit, one line says what the cycle does and why (`src/content/guide.ts`). The browser keeps drafts. **Play** (Space) runs at the selected speed, I completes an instruction, B steps back and R restarts. Pause a loop such as Count forever to stop it.
 
-The states of the current command are drawn under the clock signal, each with the transfer it makes and the value it moves; click a finished cycle to look at it again. In the diagram the value travels along the bus from the part that sends it (orange) to the part that stores it (blue). The guide at the top says what this cycle is for. **History** lists every cycle so far with the contents of each register. Click any part for a short explanation; **Help** opens a short tour.
+**Exercises** has twelve programs to write from an empty page. Each is run with three sets of numbers. They are listed in `src/content/tasks.ts`.
 
-**Reference** lists the three commands, how a program is written, every signal, and a few commands of other CPUs. Nothing runs there.
+**Reference** lists seven commands, syntax and signals. **More → Advanced bench** adds manual control and single edges. Expand Program and memory, Machine state or Execution trace as needed. Check Timeline to see the microsteps side by side.
 
-**Exercises** are eight short tasks. A green box says the one thing to do now: choose who sends and who stores, pick a command, change a number, or play. A wrong pick is explained and changes nothing. Leaving an exercise brings back your own program.
+See [Desktop design and comparison](DESIGN.md) for screenshots and measurements.
 
-**Advanced bench** (under *More*) has every instrument: breadboard and schematic, manual control of every signal, single clock edges, the memory table, the machine state and the execution trace.
+## Lab instruction set
 
-## The lecture's CPU
-
-The interface follows the final course lecture (`CPU-Fall26.pptx`): three commands and a control unit with three flip-flops and six states, a to f.
+The first three rows follow CPU-Fall26.pptx. The additional four use the existing hardware and share the same fetch.
 
 | Command | Opcode | a 000 | b 001 | c 010 | d 011 | e 100 | f 101 |
 |---|---|---|---|---|---|---|---|
-| `LDA a` | 0000 | `CO MI` | `RO II` | `CE` | `IO MI` | `RO AI` | |
-| `ADD a` | 0001 | `CO MI` | `RO II` | `CE` | `IO MI` | `RO BI` | `EO AI` |
+| `LDA address` | 0000 | `CO MI` | `RO II` | `CE` | `IO MI` | `RO AI` | |
+| `ADD address` | 0001 | `CO MI` | `RO II` | `CE` | `IO MI` | `RO BI` | `EO AI` |
 | `OUT` | 0010 | `CO MI` | `RO II` | `CE` | `AO OI` | | |
+| `SUB address` | 0011 | `CO MI` | `RO II` | `CE` | `IO MI` | `RO BI` | `EO SU AI` |
+| `STA address` | 0100 | `CO MI` | `RO II` | `CE` | `IO MI` | `AO RI` | |
+| `LDI number` | 0101 | `CO MI` | `RO II` | `CE` | `IO AI` | | |
+| `JMP address` | 0110 | `CO MI` | `RO II` | `CE` | `IO J` | | |
 
-A command returns to state a after its last state, so LDA takes five cycles, ADD six and OUT four. The *States* tab is the lecture's state diagram and *State table* its table; both mark the present state. Unit tests compare the table with the slide row by row, the arrows with the table, and the slide's D0 equation with every row. `BO` is in the lecture, but no command uses it.
+Each command returns to state a after its final state. Addresses and immediate operands range from 0 to 15. Write a data byte as `14: 30`. The lab stops before data or an unused zero cell. A backward jump can run indefinitely.
 
-Each ready-made program is a small lesson (`src/content/lessons.ts`): a goal with number boxes, one sentence on how three commands reach it, and a guide (`src/content/guide.ts`) that titles every clock cycle. The boxes and the code are two views of the same text. The *Reference* page lists the commands, the notation and the signals.
-
-Data is written `14: 30`, and a program is over after its last command. This layer is `src/content/course.ts` (commands, states, assembler messages, programs) and `src/content/commands.ts` (explanations). To add a command later, add it to `COURSE_INSTRUCTIONS` and `EXECUTE` there. The sections below describe the engine in `src/cpu`, which models a larger machine. One thing was added to it for the lecture: a command takes as many states as its microprogram is long (`stepCount` in `controlUnit.ts`). For the original programs that is always five, as before. The pages that used its other features are in `archive/`, outside the app.
+The lab profile lives in `src/content/course.ts`. Tests keep the original three-command profile available for comparison with the slides. The engine below supports additional configurations.
 
 ## CPU architecture (engine)
 
@@ -195,7 +193,6 @@ src/
     control/        toolbar, control-signal strip and diagnostics, trace
     inspectors/     microstep explanation, state table, inspector
     memory/ editor/
-  exercises/      the exercises and their player
   pages/          one file per page
   content/        the course: commands, programs, explanations, component reference
   tests/          engine unit tests
@@ -211,13 +208,15 @@ e2e/              Playwright tests
 - **Custom SVG instead of React Flow.** The breadboard is a fixed physical layout, not a node graph the user rearranges; hand-drawn SVG gives exact control over chips, LEDs and jumpers with one fewer dependency. Pan/zoom is ~80 lines in `Workspace.tsx`.
 - **Animation is presentation only.** A clock step with animation on shows the pending transfer (taken from the evaluation: source, value, destinations), then applies the same rising edge as without animation. Tests run with `?animate=0`; one test covers the animated path.
 - **Mode switching.** To manual: state kept, step counter held, switches take over. To automatic: state kept, step counter reset to T0 so execution resumes with a fetch at PC.
-- **Fonts** (IBM Plex Sans / Mono) are bundled via `@fontsource`; the app makes no network requests.
+- **Fonts** (Atkinson Hyperlegible Next / Mono, made so that 0 and O, 1 and l cannot be confused) are bundled via `@fontsource`; the app makes no network requests.
 
 ## Tests
 
 - `src/tests/cpu.test.ts`, `src/tests/extended.test.ts` – 94 engine tests: PC increment/wrap/jump, MAR nibble capture, RAM read/write gating, IR, A, B, ALU add/subtract/overflow, flags, output latch, bus contention, undriven bus, conditional jumps for all flag combinations, HLT, microcode sequences, the demonstration program (42, and other operands), manual/automatic equivalence over every example program, extended ALU, custom formulas (including rejection of non-grammar input), assembler, program files, explanations.
-- `src/tests/checkProgram.test.ts` – the answer check, the course's commands and programs, the refused commands, and the exercises' definitions.
-- `e2e/lab.spec.ts` – browser tests: the guided programs and their number boxes, the Reference page, every exercise, slow playing and pausing, writing and checking programs, and the Diagram, Breadboard and Advanced bench pages.
+- `src/tests/checkProgram.test.ts` – the answer check, the course's commands and programs, and the refused commands. `guidance.test.ts` – the explanations and the exercises.
+- `e2e/lab.spec.ts` – browser tests: the guided programs and their number boxes, the Reference page, the exercises, slow playing and pausing, writing and testing programs, and the Simulator, Breadboard and Advanced bench pages.
+
+The rules for the look of the app are in `DESIGN-CHECKLIST.md`.
 
 ## Verification against the references
 

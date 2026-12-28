@@ -57,7 +57,7 @@ export function Toolbar() {
         <input
           type="range" min={0} max={100} step={1} value={toPos(lab.frequency)}
           onChange={(e) => lab.setFrequency(toHz(Number(e.target.value)))}
-          className="w-24 accent-[#245b75]" data-testid="freq-slider" aria-label="Clock frequency"
+          className="w-24 accent-[#15171a]" data-testid="freq-slider" aria-label="Clock frequency"
         />
         <span className="mono w-14 text-[12.5px]" data-testid="freq-value">{lab.frequency} Hz</span>
       </label>

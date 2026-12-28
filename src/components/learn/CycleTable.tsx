@@ -29,11 +29,11 @@ export function CycleTable({ onOpen }: { onOpen: () => void }) {
     return <p className="p-6 text-[15px] text-ink-2" data-testid="cycle-table">No cycles yet. Press Next cycle or Play, and each one adds a row here.</p>
   }
   return (
-    <div ref={scroller} className="absolute inset-0 overflow-auto rounded-md border border-rule-soft bg-white" data-testid="cycle-table">
+    <div ref={scroller} className="absolute inset-0 overflow-auto bg-white" data-testid="cycle-table">
       <table className="w-full border-collapse text-[14px]">
-        <thead className="sticky top-0 bg-[#f3f5f7] text-left text-[13px] text-ink-2">
+        <thead className="sticky top-0 bg-white text-left text-[13px]">
           <tr>
-            <th className="px-3 py-2 font-medium">Cycle</th><th className="px-3 py-2 font-medium">Command</th><th className="px-3 py-2 font-medium">State</th>
+            <th className="px-3 py-2 font-medium">After cycle</th><th className="px-3 py-2 font-medium">Command</th><th className="px-3 py-2 font-medium">State</th>
             <th className="px-3 py-2 font-medium">Signals</th><th className="px-3 py-2 font-medium">What moved</th>
             {COLUMNS.map((c) => <th key={c.id} className="px-3 py-2 text-right font-medium">{c.id}</th>)}
           </tr>
@@ -56,7 +56,7 @@ export function CycleTable({ onOpen }: { onOpen: () => void }) {
                 {COLUMNS.map((c) => {
                   const captured = h.changes.some((x) => x.target === c.id)
                   const v = c.read(after)
-                  return <td key={c.id} className={`mono px-3 py-1.5 text-right ${captured ? 'bg-[#dcebf8] font-medium text-[#174f83]' : 'text-ink-2'}`}>{c.id === 'IR' ? (v === 0 && after.cycle < 2 ? '' : disassemble(v, config)) : v}</td>
+                  return <td key={c.id} className={`mono px-3 py-1.5 text-right ${captured ? 'bg-[#dff1e6] font-medium text-dst' : 'text-ink-2'}`}>{c.id === 'IR' ? (v === 0 && after.cycle < 2 ? '' : disassemble(v, config)) : v}</td>
                 })}
               </tr>
             )
