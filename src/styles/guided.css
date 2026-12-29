@@ -19,13 +19,16 @@
 .program-actions .program-select {min-width:0;flex:1;height:38px;padding:0 8px;font-size:16px;font-weight:600;border:1.5px solid var(--color-ink)}
 .program-actions button {white-space:nowrap;font-size:15px}
 .program-stack textarea {font-size:15px}
-.program-stack [data-testid=code-editor] {flex:none;min-height:clamp(176px,27vh,310px)}
+.program-stack [data-testid=code-editor] {flex:none;min-height:150px}
 .program-stack:has(.own) [data-testid=code-editor] {min-height:176px}
 .goal,.own {font-size:15px}
 .goal .field {border:0;border-bottom:2px solid var(--color-ink)}
 .goal .field:focus {background:var(--color-select)}
 .result {margin-top:10px;padding-top:8px;border-top:1.5px solid var(--color-ink);font-weight:700}
 
+.all-commands {border-top:1px solid var(--color-rule-soft);padding-top:8px}
+.all-commands summary {padding:4px 0;font-size:16px;font-weight:600;cursor:pointer}
+.all-commands summary:hover {background:var(--color-select)}
 .opcode-key {width:100%;text-align:left;font-size:15px}
 .opcode-key thead {border-bottom:1.5px solid var(--color-ink);font-size:14px}
 .opcode-key thead th {font-weight:600}
@@ -106,19 +109,25 @@
 .state-list strong {font-size:18px;line-height:1.3}
 .state-list [aria-current] button {background:var(--color-go)}
 .state-list [aria-current] small {color:inherit}
+/* Signals and state numbers: for the present cycle, and for one that is pointed at. */
+.state-list li:not([aria-current]) :is(small,.mono) {opacity:0}
+.state-list li:is(:hover,:focus-within) :is(small,.mono) {opacity:1}
+.state-list li:not([aria-current]) strong {font-weight:400}
 .wave {width:100%;height:20px;margin-bottom:5px;overflow:visible}
 .wave path {fill:none;stroke:var(--color-rule);stroke-width:2;vector-effect:non-scaling-stroke}
 .state-list [data-past] .wave path,.state-list [aria-current] .wave path {stroke:var(--color-ink);stroke-width:2.5}
 .guide-bar {grid-area:3/1/4/3;font-size:18px;line-height:1.4}
 .machine-stage {position:relative;grid-area:5/1/6/3;min-width:0}
 .stage-handle {grid-area:4/1/5/3;display:flex;align-items:center;height:14px;margin-block:-7px;cursor:ns-resize;touch-action:none;background:linear-gradient(var(--color-rule),var(--color-rule)) center/100% 1px no-repeat}
-.stage-handle span {width:56px;height:8px;margin:auto;border:1.5px solid var(--color-ink);background:#fff}
+.stage-handle span {width:56px;height:8px;margin:auto;border:1.5px solid var(--color-rule);background:#fff}
 .stage-handle:hover span,.stage-handle:active span {background:var(--color-act);border-color:var(--color-act)}
 [data-strip] {grid-template-rows:auto auto auto auto minmax(200px,1fr)}
 [data-strip] .state-strip {display:flex;flex-direction:column;height:var(--strip);overflow:hidden}
 [data-strip] .state-list {flex:1 0 auto}
 [data-strip=closed] .state-strip {visibility:hidden;margin-bottom:-14px}
 .machine-canvas {position:absolute;inset:0}
+.flow-part .bits {opacity:0}
+.flow-part:is([data-role=send],[data-role=store],[data-role=both],:hover,:focus-visible) .bits {opacity:1}
 .skip-clock {position:fixed;left:10px;top:0;z-index:50;transform:translateY(-120%);padding:10px;background:#fff}
 .skip-clock:focus {transform:none}
 
@@ -166,15 +175,15 @@
 .recipes code {white-space:pre;font-weight:600}
 .jump {display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:17px}
 .jump .link {font-size:inherit}
-.sheet h2,.cmd {scroll-margin-top:16px}
-.cmd {display:grid;grid-template-columns:170px 1fr 310px;gap:6px 32px;padding:18px 8px;border-bottom:1px solid var(--color-rule-soft);font-size:18px;line-height:1.45}
-.cmd h3 {font-size:18px;color:var(--color-ink-2)}
-.cmd h3 b {font:700 22px var(--font-mono);color:var(--color-ink)}
-.cmd h3 span {display:block;margin-top:2px;font-size:16px}
+.sheet h2,.cmd-guide {scroll-margin-top:16px}
+.cmd-guide {display:grid;grid-template-columns:170px 1fr 310px;gap:6px 32px;padding:18px 8px;border-bottom:1px solid var(--color-rule-soft);font-size:18px;line-height:1.45}
+.cmd-guide h3 {font-size:18px;color:var(--color-ink-2)}
+.cmd-guide h3 b {font:700 22px var(--font-mono);color:var(--color-ink)}
+.cmd-guide h3 span {display:block;margin-top:2px;font-size:16px}
 .cmd-moves {margin-top:8px;font-size:16px;color:var(--color-ink-2)}
 .cmd-data {margin-bottom:4px;font-size:16px;color:var(--color-ink-2)}
-.cmd .effects {font-size:17px}
-.cmd .link {margin-top:8px;font-size:16px;text-align:left}
+.cmd-guide .effects {font-size:17px}
+.cmd-guide .link {margin-top:8px;font-size:16px;text-align:left}
 
 @media (max-height:810px) {
  .lab-header {min-height:42px}
@@ -185,7 +194,6 @@
  .state-list strong {font-size:16px}
  .guide-bar {font-size:17px}
  .program-stack {gap:10px;padding:10px 14px}
- .program-stack [data-testid=code-editor] {min-height:166px}
  .opcode-key th,.opcode-key td {padding:3px 4px}
 }
 @container (max-width:1020px) {
@@ -220,7 +228,7 @@
  .commands tbody tr {display:block;padding:12px 0}
  .commands tbody th,.commands td {display:block;padding:2px 8px}
  .commands td:last-child {color:var(--color-ink-2)}
- .cmd {grid-template-columns:1fr;gap:10px}
+ .cmd-guide {grid-template-columns:1fr;gap:10px}
  .rules div {grid-template-columns:84px 1fr;gap:10px}
  .recipes div {grid-template-columns:1fr;gap:4px}
  .recipes dd {grid-template-columns:90px 1fr}

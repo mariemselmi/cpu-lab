@@ -25,7 +25,7 @@ function Command({ c }: { c: CommandGuide }) {
   const data = Object.entries(c.data)
   const rows = dryRun([...c.code, ...data.map(([a, v]) => `${a}: ${v}`)].join('\n'), LAB_CONFIG)!.rows.slice(0, c.steps ?? c.code.length)
   return (
-    <article className="cmd" id={`ref-${c.mnemonic}`} data-testid={`instruction-${c.mnemonic}`}>
+    <article className="cmd-guide" id={`ref-${c.mnemonic}`} data-testid={`instruction-${c.mnemonic}`}>
       <h3><b>{c.mnemonic}</b> {operand === 'none' ? '' : operand === 'immediate' ? 'number' : 'address'}<span>Opcode <code>{opcode.toString(2).padStart(4, '0')}</code></span></h3>
       <div>
         <p><strong>{c.does}</strong> {c.when}</p>

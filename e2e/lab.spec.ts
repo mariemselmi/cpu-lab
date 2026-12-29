@@ -295,6 +295,7 @@ test.describe('guidance', () => {
   })
   test('pointing at a command explains it', async ({ page }) => {
     await page.goto('/?animate=0')
+    await t(page, 'all-commands').click()
     for (const c of ['LDA', 'JMP']) {
       await expect(t(page, 'tip-' + c)).toBeHidden()
       await t(page, 'cmd-' + c).hover()
@@ -488,6 +489,28 @@ test.describe('guided layout', () => {
     for (const id of ['btn-edge','edge-guide','btn-check','asm-ok','dock-done','btn-commands']) await expect(t(page,id)).toHaveCount(0)
     await t(page,'btn-primary').click()
     await expect(t(page,'guide-title')).toContainText('RAM[0] → IR')
+  })
+
+  test('detail is shown only where something happens, and on pointing', async ({ page }) => {
+    await page.goto('/?animate=0')
+    const bits = (id: string) => t(page, 'part-' + id).locator('.bits')
+    await expect(bits('PC')).toHaveCSS('opacity', '1')
+    await expect(bits('A')).toHaveCSS('opacity', '0')
+    await t(page, 'part-A').hover()
+    await expect(bits('A')).toHaveCSS('opacity', '1')
+    await expect(t(page, 'pin-CO').locator('path')).toHaveCount(1)
+    await expect(t(page, 'pin-AO').locator('path')).toHaveCount(0)
+    await expect(t(page, 'opcode-key')).toBeHidden()
+    await t(page, 'all-commands').click()
+    await expect(t(page, 'opcode-key')).toBeVisible()
+  })
+
+  test('the list of commands fits its panel', async ({ page }) => {
+    await page.goto('/?animate=0')
+    await t(page, 'write-code').click()
+    const table = (await t(page, 'opcode-key').boundingBox())!, pane = (await page.locator('#program-pane').boundingBox())!
+    expect(table.x + table.width).toBeLessThanOrEqual(pane.x + pane.width)
+    for (const row of await t(page, 'opcode-key').locator('tbody tr').all()) expect((await row.boundingBox())!.height).toBeLessThan(40)
   })
 
   test('preview a future transfer, clock the active card, then replay without changing live registers', async ({ page }) => {

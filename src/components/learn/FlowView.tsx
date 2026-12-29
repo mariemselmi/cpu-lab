@@ -78,11 +78,11 @@ function T(p: { x: number; y: number; anchor?: 'start' | 'middle' | 'end'; testI
 /** The eight wires of the bus, bit 7 on the left. */
 const WIRES = Array.from({ length: 8 }, (_, i) => BUS.x + 15 + i * 10)
 
-/** A register as its flip-flops, a filled one holding 1. Pointing at the part shows what each bit is worth. */
+/** A register as its flip-flops, a filled one holding 1. Shown while the part sends or stores, and on pointing at it, with what each bit is worth. */
 function Bits({ x, y, v, bits, halves, sent }: { x: number; y: number; v: number; bits: 4 | 8; /** What the two halves of a command are, instead of the weights. */ halves?: [string, string]; /** Only the right half goes on the bus. */ sent?: boolean }) {
   const w = 17, gap = bits === 8 ? 5 : 0, left = x - (bits * w + gap) / 2
   return (
-    <g>
+    <g className="bits">
       {Array.from({ length: bits }, (_, i) => {
         const one = (v >> (bits - 1 - i)) & 1, ink = sent && i > 3 ? SRC : INK, cx = left + i * w + (i > 3 ? gap : 0)
         return (
@@ -171,7 +171,7 @@ export function FlowView({ view }: { view: MachineView }) {
     const label = landed && (r === 'store' || r === 'both') ? (stores.has(id) ? 'stored' : 'counted')
       : r === 'both' ? 'sends, stores' : r === 'send' ? 'sends' : r === 'store' ? (stores.has(id) ? 'stores' : 'counts') : null
     const [abbr, title] = NAMES[id]
-    const name = id === 'CONTROL' ? `3 FF, state ${stateBits(state.microstep)}` : title
+    const name = id === 'CONTROL' ? `State ${stateBits(state.microstep)}` : title
     const stored = landed && (r === 'store' || r === 'both')
     return (
       <g key={id} className="flow-part" role="button" tabIndex={0} aria-label={`${NAMES[id][1] || abbr}: explain this part`}
@@ -181,7 +181,7 @@ export function FlowView({ view }: { view: MachineView }) {
       >
         <rect className="flow-box" x={b.x} y={b.y} width={b.w} height={b.h}
           fill={stored ? '#dff1e6' : '#fff'}
-          stroke={r === null || r === 'help' ? INK : color} strokeWidth={sel || r === 'send' || r === 'store' || r === 'both' ? 4 : 1.25} />
+          stroke={r === null ? RULE : r === 'help' ? INK : color} strokeWidth={sel || r === 'send' || r === 'store' || r === 'both' ? 4 : 1.25} />
         <T x={b.x + 12} y={b.y + 22} size={17} weight={700}>{abbr}</T>
         {id === 'RAM'
           ? <T x={b.x + 54} y={b.y + 22} size={15} fill={INK2}>{name}</T>
@@ -217,7 +217,7 @@ export function FlowView({ view }: { view: MachineView }) {
     )
   }
 
-  /** The control signals entering a part; those that are on are filled. */
+  /** The control signals entering a part. Those that are off are only named, so that the ones that are on stand out. */
   const pins = (id: Part) => PINS[id]!.map((s, i, all) => {
     const on = s !== 'BO' && ev.signals.includes(s)
     const kind = s === 'BO' ? 'bus-out' : SIGNAL_INFO[s].kind
@@ -229,8 +229,8 @@ export function FlowView({ view }: { view: MachineView }) {
     return (
       <g key={s} data-testid={`pin-${s}`} data-on={on ? '1' : '0'}>
         <title>{s === 'BO' ? 'BO, B register out: no command of the course uses it.' : `${s}, ${SIGNAL_INFO[s].title}: ${SIGNAL_INFO[s].effect}`}</title>
-        <path d={wire} fill="none" stroke={on ? color : RULE} strokeWidth={on ? 3 : 1.5} markerEnd={`url(#flow-${!on ? 'idle' : kind === 'bus-out' ? 'src' : kind === 'bus-in' ? 'dst' : 'help'})`} />
-        <rect x={x - 21} y={y - 12} width={42} height={24} fill={on ? color : '#fff'} stroke={on ? color : RULE} />
+        {on && <path d={wire} fill="none" stroke={color} strokeWidth={3} markerEnd={`url(#flow-${kind === 'bus-out' ? 'src' : kind === 'bus-in' ? 'dst' : 'help'})`} />}
+        <rect x={x - 21} y={y - 12} width={42} height={24} fill={on ? color : '#fff'} />
         <T x={x} y={y + 5} size={14} mono weight={on ? 600 : 400} anchor="middle" fill={on ? '#fff' : INK2}>{s}</T>
       </g>
     )
@@ -262,7 +262,7 @@ export function FlowView({ view }: { view: MachineView }) {
         <rect className="flow-box" x={BUS.x} y={8} width={BUS.w} height={H - 16} fill={conflict ? 'var(--color-fault-bg)' : '#fff'} stroke="none" />
         {WIRES.map((x, i) => {
           const one = ev.bus.value !== null && ((ev.bus.value >> (7 - i)) & 1) === 1
-          return <line key={i} x1={x} x2={x} y1={42} y2={H - 42} data-testid={`wire-${7 - i}`} data-one={one ? '1' : '0'} stroke={conflict ? 'var(--color-fault)' : one ? SRC : ev.bus.value === null ? RULE : INK2} strokeWidth={one ? 5 : 1.5} />
+          return <line key={i} x1={x} x2={x} y1={42} y2={H - 42} data-testid={`wire-${7 - i}`} data-one={one ? '1' : '0'} stroke={conflict ? 'var(--color-fault)' : one ? SRC : RULE} strokeWidth={one ? 5 : 1.5} />
         })}
         <T x={BUS_MID} y={26} size={17} weight={700} anchor="middle">Data bus</T>
         <T x={BUS_MID} y={H - 22} size={15} mono weight={600} anchor="middle" testId="flow-bus" fill={conflict ? 'var(--color-fault)' : ev.bus.value === null ? INK2 : INK}>
@@ -275,7 +275,6 @@ export function FlowView({ view }: { view: MachineView }) {
       {/* direct wires that do not use the bus */}
       {link(`M 275 ${BOX.MAR.y + BOX.MAR.h} V ${BOX.RAM.y}`, addressed)}
       {link(`M 275 ${BOX.IR.y + BOX.IR.h} V ${BOX.CONTROL.y}`, false)}
-      <T x={287} y={443} size={12} fill={INK2}>Opcode S3–S0</T>
       {link(`M ${ALU_WIRE} ${BOX.A.y + BOX.A.h} V ${BOX.ALU.y}`, alu)}
       {link(`M ${ALU_WIRE} ${BOX.B.y} V ${BOX.ALU.y + BOX.ALU.h}`, alu)}
       {link(`M ${BOX.OUT.x + BOX.OUT.w} ${midY('OUT')} H ${DISPLAY.x}`, landed && stores.has('OUT'))}
@@ -286,13 +285,14 @@ export function FlowView({ view }: { view: MachineView }) {
         const [cx, cy] = cellCentre(a)
         const chosen = a === state.mar
         const hot = addressed && a === mar
+        const unused = cellKinds[a] === null && v === 0
         const text = cellKinds[a] === 'instruction' ? disassemble(v, config).slice(0, 7) : String(v)
         return (
           <g key={a} data-testid={`cell-${a}`} data-chosen={chosen ? '1' : '0'}>
             <rect x={cx - CELL.w / 2 + 1} y={cy - CELL.h / 2 + 1} width={CELL.w - 2} height={CELL.h - 2}
               fill={hot ? (stores.has('RAM') ? '#dff1e6' : '#fbe0d5') : '#fff'} stroke={hot ? (stores.has('RAM') ? DST : SRC) : chosen ? INK : 'var(--color-rule-soft)'} strokeWidth={chosen || hot ? 2 : 1} />
             <T x={cx - CELL.w / 2 + 5} y={cy + 5} size={11} fill={INK2}>{a}</T>
-            <T x={cx + CELL.w / 2 - 6} y={cy + 5} size={14} mono anchor="end" weight={hot ? 500 : 400} fill={cellKinds[a] === null && v === 0 ? '#7a838b' : INK} testId={`cell-${a}-value`}>{text}</T>
+            <T x={cx + CELL.w / 2 - 6} y={cy + 5} size={14} mono anchor="end" weight={hot ? 500 : 400} fill={unused && !hot ? 'none' : INK} testId={`cell-${a}-value`}>{text}</T>
           </g>
         )
       }))}
@@ -328,7 +328,6 @@ export function FlowView({ view }: { view: MachineView }) {
         <rect x={DISPLAY.x} y={DISPLAY.y} width={DISPLAY.w} height={DISPLAY.h} fill="#1d1211" />
         {displayText(state.out).split('').map((ch, i) => <SevenSegmentDigit key={i} x={DISPLAY.x + 14 + i * 52} y={DISPLAY.y + 14} w={40} h={84} t={8} char={ch} />)}
         <text x={DISPLAY.x} y={DISPLAY.y} style={{ fontSize: 0.1 }} data-testid="display-text">{displayText(state.out).trim()}</text>
-        <T x={DISPLAY.x + DISPLAY.w / 2} y={DISPLAY.y + DISPLAY.h + 20} size={13} anchor="middle" fill={INK2}>Display</T>
       </g>
 
       {/* the values on their way */}

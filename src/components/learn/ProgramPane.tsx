@@ -99,11 +99,11 @@ export function ProgramPane() {
           />
         </div>
         {!asm.ok && <p role="alert" className="mt-2 text-fault" data-testid="asm-errors">Line {asm.errors[0].line}: {asm.errors[0].message.replace(' (extended instructions require extended mode)', '')}</p>}
-
-        <p className="mt-1 text-[13px] text-ink-2">The numbers on the left are memory addresses.</p>
       </section>
       {(!lesson || !valuesOf(lesson, source)) && <LineByLine title={solved ? 'What the program does' : 'What your program does'} />}
-      <p className="-mb-1 text-[13px] text-ink-2">Point at a command to see what it is for.</p>
+      {/* Beside a ready-made program the list stays folded; for writing one, it is open. */}
+      <details key={lesson ? 'read' : 'write'} open={!lesson} className="all-commands">
+      <summary data-testid="all-commands">All commands</summary>
       <table className="opcode-key" data-testid="opcode-key">
         <thead><tr><th>Code</th><th>Opcode</th><th>Operation</th></tr></thead>
         <tbody>{LAB_INSTRUCTIONS.map((def, i) => (
@@ -114,7 +114,7 @@ export function ProgramPane() {
           </tr>
         ))}</tbody>
       </table>
-      <p className="text-[13px] text-ink-2">Addresses and LDI numbers: 0 to 15</p>
+      </details>
     </div>
   )
 }
